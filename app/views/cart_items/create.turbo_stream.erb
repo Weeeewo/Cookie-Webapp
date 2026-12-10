@@ -1,0 +1,7 @@
+<%= turbo_stream.replace "cart_badge", partial: "layouts/cart_badge" %>
+<%= turbo_stream.update "flash" do %>
+  <p role="status" class="mt-4 flex items-center justify-between gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900 ring-1 ring-emerald-200">
+    <span><%= @item.name %> ditambahkan</span>
+    <%= link_to "Lihat keranjang", cart_path, class: "font-semibold underline" %>
+  </p>
+<% end %>

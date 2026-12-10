@@ -1,1 +1,33 @@
 @import "tailwindcss";
+
+@theme {
+  --color-cream: #fbf6ef;
+  --color-dough: #f1e2cc;
+  --color-cocoa: #4a2e1f;
+  --color-caramel: #b8742f;
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold transition;
+}
+@utility btn-primary {
+  @apply btn bg-cocoa text-cream hover:bg-cocoa/90;
+}
+@utility btn-ghost {
+  @apply btn border border-cocoa/20 text-cocoa hover:bg-dough;
+}
+@utility btn-danger {
+  @apply btn bg-red-700 text-white hover:bg-red-800;
+}
+@utility btn-disabled {
+  @apply btn cursor-not-allowed bg-dough text-cocoa/50;
+}
+@utility card {
+  @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-cocoa/5;
+}
+@utility field {
+  @apply mt-1 block min-h-11 w-full rounded-xl border border-cocoa/20 bg-white px-3 text-base;
+}
+@utility label {
+  @apply block text-sm font-medium text-cocoa;
+}

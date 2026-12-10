@@ -1,31 +1,54 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
   <head>
-    <title><%= content_for(:title) || "Ezra Project Cookie Webapp" %></title>
+    <title><%= [ content_for(:title), Setting.get("store_name") ].compact.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Ezra Project Cookie Webapp">
+    <meta name="application-name" content="<%= Setting.get("store_name") %>">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
     <%= yield :head %>
-
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
-
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <main class="container mx-auto mt-28 px-5 flex">
+  <body class="min-h-screen bg-cream text-cocoa antialiased">
+    <header class="sticky top-0 z-10 border-b border-cocoa/10 bg-cream/95 backdrop-blur">
+      <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+        <%= link_to Setting.get("store_name"), root_path, class: "font-serif text-xl font-bold tracking-tight" %>
+        <nav aria-label="Menu utama" class="flex items-center gap-1 text-sm font-medium">
+          <% [ [ "Home", root_path ], [ "Menu", menu_path ], [ "Seasonal", seasonal_path ] ].each do |label, path| %>
+            <%= link_to label, path, class: "hidden sm:inline-flex min-h-11 items-center rounded-full px-3 #{current_page?(path) ? "bg-dough" : "hover:bg-dough/60"}",
+                  aria: { current: (current_page?(path) ? "page" : nil) } %>
+          <% end %>
+          <%= render "layouts/cart_badge" %>
+        </nav>
+      </div>
+      <nav aria-label="Menu utama (ponsel)" class="flex gap-1 overflow-x-auto px-4 pb-2 text-sm font-medium sm:hidden">
+        <% [ [ "Home", root_path ], [ "Menu", menu_path ], [ "Seasonal", seasonal_path ] ].each do |label, path| %>
+          <%= link_to label, path, class: "inline-flex min-h-11 items-center rounded-full px-4 #{current_page?(path) ? "bg-dough" : ""}" %>
+        <% end %>
+      </nav>
+    </header>
+
+    <div id="flash" class="mx-auto max-w-5xl px-4"><%= render "layouts/flash" %></div>
+
+    <main class="mx-auto max-w-5xl px-4 pb-16 pt-6">
       <%= yield %>
     </main>
+
+    <footer class="border-t border-cocoa/10 py-6 text-center text-sm text-cocoa/70">
+      <% if (wa = whatsapp_link(Setting.get("store_whatsapp"), "Halo #{Setting.get("store_name")}")) %>
+        <%= link_to "Tanya via WhatsApp", wa, class: "underline", target: "_blank", rel: "noopener" %> ·
+      <% end %>
+      <% if (ig = Setting.get("instagram_url")).present? %>
+        <%= link_to "Instagram", ig, class: "underline", target: "_blank", rel: "noopener" %> ·
+      <% end %>
+      © <%= Date.current.year %> <%= Setting.get("store_name") %>
+    </footer>
   </body>
 </html>

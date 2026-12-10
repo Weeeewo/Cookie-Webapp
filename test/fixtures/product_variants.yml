@@ -3,3 +3,23 @@ choc_chip_box:
   name: Standard
   price: 120000
   units_per_item: 12
+draft_box:
+  product: draft_cookie
+  name: Standard
+  price: 90000
+  units_per_item: 12
+matcha_box:
+  product: matcha
+  name: Standard
+  price: 135000
+  units_per_item: 12
+gingerbread_box:
+  product: gingerbread
+  name: Standard
+  price: 125000
+  units_per_item: 12
+pumpkin_box:
+  product: pumpkin
+  name: Standard
+  price: 125000
+  units_per_item: 12

@@ -1,0 +1,50 @@
+<% content_for :title, "Seasonal" %>
+<div data-controller="dialog">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <h1 class="font-serif text-3xl font-bold">Rasa musiman</h1>
+    <button type="button" class="btn-ghost" data-action="dialog#open">Semua rasa musiman</button>
+  </div>
+
+  <section class="mt-6" aria-labelledby="current-heading">
+    <h2 id="current-heading" class="text-xl font-semibold">Sedang tersedia</h2>
+    <% if @current.any? %>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <%= render partial: "shared/product_card", collection: @current, as: :item %>
+      </div>
+    <% else %>
+      <p class="mt-2 text-cocoa/70">Belum ada rasa musiman di batch ini.</p>
+    <% end %>
+  </section>
+
+  <section class="mt-10" aria-labelledby="upcoming-heading">
+    <h2 id="upcoming-heading" class="text-xl font-semibold">Segera hadir</h2>
+    <% if @upcoming.any? %>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <% @upcoming.each do |item| %>
+          <article class="card flex flex-col gap-3">
+            <%= product_photo(item.product_variant.product, size: 400) %>
+            <h3 class="font-semibold"><%= item.name %></h3>
+            <p class="text-sm text-cocoa/70">Dibuka <%= l(item.batch.opens_at, format: :short) %></p>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="mt-2 text-cocoa/70">Belum ada jadwal rasa musiman berikutnya.</p>
+    <% end %>
+  </section>
+
+  <dialog data-dialog-target="dialog" aria-labelledby="all-heading" class="m-auto w-[min(32rem,92vw)] rounded-2xl p-6 backdrop:bg-cocoa/40">
+    <div class="flex items-center justify-between gap-4">
+      <h2 id="all-heading" class="text-xl font-semibold">Semua rasa musiman</h2>
+      <button type="button" class="btn-ghost" data-action="dialog#close">Tutup</button>
+    </div>
+    <ul class="mt-4 divide-y divide-cocoa/10">
+      <% @all.each do |product| %>
+        <li class="flex items-center gap-3 py-3">
+          <div class="w-14 shrink-0"><%= product_photo(product, size: 112) %></div>
+          <span><%= product.name %></span>
+        </li>
+      <% end %>
+    </ul>
+  </dialog>
+</div>

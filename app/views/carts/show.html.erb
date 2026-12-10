@@ -1,0 +1,44 @@
+<% content_for :title, "Keranjang" %>
+<h1 class="font-serif text-3xl font-bold">Keranjang</h1>
+
+<% if @lines.empty? %>
+  <p class="mt-4 text-cocoa/80">Keranjang masih kosong.</p>
+  <%= link_to "Lihat menu", menu_path, class: "btn-primary mt-4" %>
+<% else %>
+  <% @problems.each do |problem| %>
+    <p role="alert" class="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-900 ring-1 ring-red-200"><%= problem %></p>
+  <% end %>
+
+  <div class="mt-6 grid gap-6 md:grid-cols-3">
+    <ul class="space-y-3 md:col-span-2">
+      <% @lines.each do |line| %>
+        <% item = line[:item] %>
+        <li class="card flex items-center gap-3">
+          <div class="w-16 shrink-0"><%= product_photo(item.batch_product.product_variant.product, size: 128) %></div>
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold"><%= item.batch_product.name %></p>
+            <p class="text-sm text-cocoa/70"><%= rupiah(line[:unit_price]) %></p>
+            <div class="mt-2 flex items-center gap-2">
+              <%= button_to "−", cart_item_path(item), method: :patch, params: { quantity: line[:quantity] - 1 }, class: "btn-ghost w-11 px-0", aria: { label: "Kurangi #{item.batch_product.name}" } %>
+              <span class="w-8 text-center" aria-label="Jumlah"><%= line[:quantity] %></span>
+              <%= button_to "+", cart_item_path(item), method: :patch, params: { quantity: line[:quantity] + 1 }, class: "btn-ghost w-11 px-0", aria: { label: "Tambah #{item.batch_product.name}" } %>
+              <%= button_to "Hapus", cart_item_path(item), method: :delete, class: "ml-auto min-h-11 px-2 text-sm underline" %>
+            </div>
+          </div>
+          <p class="font-semibold"><%= rupiah(line[:line_total]) %></p>
+        </li>
+      <% end %>
+    </ul>
+
+    <aside class="card h-fit">
+      <div class="flex items-center justify-between text-lg font-semibold">
+        <span>Total</span><span><%= rupiah(@lines.sum { _1[:line_total] }) %></span>
+      </div>
+      <% if @problems.empty? %>
+        <%= link_to "Checkout", new_checkout_path, class: "btn-primary mt-4 w-full" %>
+      <% else %>
+        <span class="btn-disabled mt-4 w-full" aria-disabled="true">Checkout</span>
+      <% end %>
+    </aside>
+  </div>
+<% end %>

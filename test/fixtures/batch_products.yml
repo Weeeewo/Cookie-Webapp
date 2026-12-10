@@ -1,3 +1,12 @@
 choc_chip_box:
   batch: open_batch
   product_variant: choc_chip_box
+draft_box:
+  batch: open_batch
+  product_variant: draft_box
+matcha_box:
+  batch: open_batch
+  product_variant: matcha_box
+gingerbread_box:
+  batch: xmas_batch
+  product_variant: gingerbread_box

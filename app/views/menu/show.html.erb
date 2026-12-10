@@ -1,0 +1,11 @@
+<% content_for :title, "Menu" %>
+<h1 class="font-serif text-3xl font-bold">Menu</h1>
+<% if @shop.open_batch %>
+  <p class="mt-2 text-cocoa/80">Pre-order <%= @shop.open_batch.name %>. Pesan sebelum <%= l(@shop.open_batch.closes_at, format: :short) %>.</p>
+  <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <%= render partial: "shared/product_card", collection: @items, as: :item %>
+  </div>
+  <% if @items.empty? %><p class="mt-6 text-cocoa/70">Menu sedang disiapkan.</p><% end %>
+<% else %>
+  <p class="mt-2 text-cocoa/80">Pre-order sedang tutup. <%= link_to "Lihat jadwal", root_path, class: "underline" %>.</p>
+<% end %>

@@ -1,4 +1,24 @@
 choc_chip:
   name: Chocolate Chip
   slug: chocolate-chip
+  description: Cokelat Belgia, renyah di luar, lembut di dalam.
   status: active
+draft_cookie:
+  name: Resep Rahasia
+  slug: resep-rahasia
+  status: draft
+matcha:
+  name: Matcha White Choc
+  slug: matcha-white-choc
+  status: active
+  is_seasonal: true
+gingerbread:
+  name: Gingerbread
+  slug: gingerbread
+  status: active
+  is_seasonal: true
+pumpkin:
+  name: Pumpkin Spice
+  slug: pumpkin-spice
+  status: archived
+  is_seasonal: true

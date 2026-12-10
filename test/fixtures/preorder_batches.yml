@@ -4,3 +4,9 @@ open_batch:
   status: open
   opens_at: <%= 1.day.ago.to_fs(:db) %>
   closes_at: <%= 3.days.from_now.to_fs(:db) %>
+xmas_batch:
+  name: Natal
+  slug: natal
+  status: scheduled
+  opens_at: <%= 10.days.from_now.change(hour: 10).to_fs(:db) %>
+  closes_at: <%= 14.days.from_now.to_fs(:db) %>

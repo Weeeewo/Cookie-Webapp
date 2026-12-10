@@ -49,8 +49,8 @@ class OrderQuotaTest < ActiveSupport::TestCase
   end
 
   test "current_open and upcoming batches" do
-    later = PreorderBatch.create!(name: "Natal", slug: "natal", status: "scheduled", opens_at: 7.days.from_now, closes_at: 9.days.from_now)
+    later = PreorderBatch.create!(name: "Paskah", slug: "paskah", status: "scheduled", opens_at: 20.days.from_now, closes_at: 22.days.from_now)
     assert_equal preorder_batches(:open_batch), PreorderBatch.current_open
-    assert_equal [ later ], PreorderBatch.upcoming.to_a
+    assert_equal [ preorder_batches(:xmas_batch), later ], PreorderBatch.upcoming.to_a
   end
 end

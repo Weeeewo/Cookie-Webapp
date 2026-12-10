@@ -1,0 +1,19 @@
+<%# locals: (item:) %>
+<article class="card flex flex-col gap-3">
+  <%= product_photo(item.product_variant.product, size: 400) %>
+  <div class="flex-1">
+    <h3 class="font-semibold"><%= item.name %></h3>
+    <% if (description = item.product_variant.product.description).present? %>
+      <p class="mt-1 text-sm text-cocoa/70"><%= description %></p>
+    <% end %>
+  </div>
+  <div class="flex items-center justify-between gap-2">
+    <span class="font-semibold"><%= rupiah(item.price) %></span>
+    <% if item.sold_out? %>
+      <span class="btn-disabled" aria-disabled="true">Habis</span>
+    <% else %>
+      <%= button_to "+ Keranjang", cart_items_path, params: { batch_product_id: item.id }, class: "btn-primary",
+            aria: { label: "Tambah #{item.name} ke keranjang" } %>
+    <% end %>
+  </div>
+</article>

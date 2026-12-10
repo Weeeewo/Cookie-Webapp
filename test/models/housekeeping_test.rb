@@ -28,7 +28,7 @@ class HousekeepingTest < ActiveSupport::TestCase
 
   test "opens scheduled and closes ended batches" do
     preorder_batches(:open_batch).update!(closes_at: 1.minute.ago, opens_at: 2.days.ago)
-    due = PreorderBatch.create!(name: "Natal", slug: "natal", status: "scheduled", opens_at: 1.hour.ago, closes_at: 2.days.from_now)
+    due = PreorderBatch.create!(name: "Kilat", slug: "kilat", status: "scheduled", opens_at: 1.hour.ago, closes_at: 2.days.from_now)
     result = Housekeeping.run
     assert_equal({ expired: 0, opened: 1, closed: 1 }, result)
     assert preorder_batches(:open_batch).reload.closed?
