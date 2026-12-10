@@ -1,0 +1,8 @@
+owner:
+  email: owner@jsweets.test
+  full_name: Julie
+  role: owner
+staff:
+  email: staff@jsweets.test
+  full_name: Rina
+  role: staff

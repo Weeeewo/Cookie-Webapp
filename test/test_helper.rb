@@ -33,6 +33,13 @@ module ActiveSupport
       order
     end
 
+# A paid, confirmed order (receipt approved by the owner).
+    def paid_order(**attrs)
+      order = placed_order(**attrs)
+      order.current_payment.submit_proof!(file: upload("receipt.jpg")).approve!(admin_users(:owner))
+      order.reload
+    end
+
     def upload(name, type = "image/jpeg") = Rack::Test::UploadedFile.new(file_fixture(name), type)
 
     def big_jpeg

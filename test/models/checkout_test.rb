@@ -80,7 +80,7 @@ class CheckoutTest < ActiveSupport::TestCase
 
   test "creates a customer for a new email" do
     assert_difference("Customer.count", 1) { checkout(phone: "", email: "Baru@Example.com").place }
-    assert_equal "baru@example.com", Customer.last.email
+    assert Customer.exists?(email: "baru@example.com", phone: nil)
   end
 
   test "requires phone or email" do

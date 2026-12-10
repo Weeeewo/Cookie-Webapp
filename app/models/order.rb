@@ -1,5 +1,6 @@
 class Order < ApplicationRecord
   class SoldOut < StandardError; end
+  class InvalidTransition < StandardError; end
 
   enum :status, %w[pending_payment paid confirmed in_production ready out_for_delivery completed cancelled refunded].index_with(&:itself)
   enum :quota_state, %w[none reserved sold released].index_with(&:itself), prefix: :quota
@@ -22,6 +23,37 @@ class Order < ApplicationRecord
   def reserve_quota! = call_quota_function("reserve_order_quota")
   def mark_quota_sold! = call_quota_function("mark_order_quota_sold")
   def release_quota! = call_quota_function("release_order_quota")
+
+  def transition_to!(to, actor:, admin: nil, note: nil)
+    to = to.to_s
+    transaction do
+      lock!
+      from = status
+      raise InvalidTransition, "tidak bisa dari #{from} ke #{to}" unless OrderTransition.allowed?(from, to)
+
+      release_quota! if to == "cancelled"
+      stamp = OrderTransition::TIMESTAMPS[to]
+      update!({ status: to }.merge(stamp ? { stamp => Time.current } : {}))
+      status_history.create!(from_status: from, to_status: to, actor_type: actor, actor_admin: admin, note: note)
+      if admin
+        AuditLog.create!(admin_user: admin, actor_type: "admin", action: "order.status_changed", entity_type: "Order",
+                         entity_id: id, before: { status: from }, after: { status: to })
+      end
+      template = OrderTransition::NOTIFICATIONS[to]
+      Notification.enqueue(self, template) if template
+    end
+    self
+  end
+
+  def cancel!(reason:, actor:, admin: nil)
+    if reason.blank? && OrderTransition::REASON_REQUIRED_FROM.include?(status)
+      raise InvalidTransition, "Alasan pembatalan wajib diisi."
+    end
+    transaction do
+      update!(cancel_reason: reason.presence)
+      transition_to!(:cancelled, actor: actor, admin: admin, note: reason.presence)
+    end
+  end
 
   def current_payment = payments.order(:created_at).last
   def units = order_items.sum { |item| item.quantity * item.units_per_item }
