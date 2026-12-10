@@ -1,0 +1,27 @@
+---
+title: 02 Customer journey (browse to confirmation)
+---
+flowchart TD
+  START(["Customer opens the shop link<br/>from Instagram / WhatsApp"]) --> HOME["Home"]
+  HOME --> OPEN{"Is a batch open now?"}
+  OPEN -->|"No"| UPCOMING["Show upcoming batch / seasonal flavours<br/>and when ordering opens"]
+  UPCOMING --> WAIT["Follow / WhatsApp link<br/>P2: join waitlist"]
+  OPEN -->|"Yes"| MENU["Menu or Seasonal page<br/>photo, name, price, allergens"]
+  MENU --> ADD["Add to cart"]
+  ADD --> AVAIL{"Item still available<br/>in this batch?"}
+  AVAIL -->|"No"| SOLDOUT["Shown as Sold out<br/>add button disabled"]
+  SOLDOUT --> MENU
+  AVAIL -->|"Yes"| CART["Cart: change amount, remove,<br/>see total"]
+  CART --> CHECKOUT["Checkout: name, WhatsApp number, email,<br/>pickup date, note"]
+  CHECKOUT --> DATES{"Any pickup date<br/>with room left?"}
+  DATES -->|"No"| FULL["All dates full: message<br/>+ link to next batch"]
+  DATES -->|"Yes"| VALID{"Form valid?<br/>phone format, required fields"}
+  VALID -->|"No"| CHECKOUT
+  VALID -->|"Yes"| PLACE["Place order<br/>reserve quota (flow 03)"]
+  PLACE --> RESERVED{"Reserved?"}
+  RESERVED -->|"No: date or item sold out"| CART
+  RESERVED -->|"Yes"| PAY["Pay on gateway page<br/>QRIS / VA / e-wallet"]
+  PAY --> PAID{"Paid before<br/>payment_due_at?"}
+  PAID -->|"No"| TIMEOUT["Order cancelled, spot released<br/>customer notified"]
+  PAID -->|"Yes"| CONFIRM(["Confirmation page + email<br/>order number, items, pickup date and place,<br/>tracking link"])
+  CONFIRM --> TRACK["Track order page<br/>status updates until pickup"]

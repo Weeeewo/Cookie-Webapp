@@ -1,0 +1,32 @@
+---
+title: 07 Fulfillment (pickup P0, slots P1, delivery P2)
+---
+flowchart TD
+  START(["Checkout: how to receive?"]) --> METHOD{"Delivery enabled<br/>in settings? (P2)"}
+  METHOD -->|"No: MVP"| PICKUP["Method = pickup"]
+  METHOD -->|"Yes"| CHOOSE{"Customer picks"}
+  CHOOSE -->|"Pickup"| PICKUP
+  CHOOSE -->|"Delivery"| ADDR["Enter address + postal code"]
+  ADDR --> ZONE{"Postal code in an<br/>active delivery zone?"}
+  ZONE -->|"No"| OUTSIDE["Outside delivery area:<br/>offer pickup instead"]
+  OUTSIDE --> PICKUP
+  ZONE -->|"Yes"| MIN{"Subtotal >= zone<br/>minimum order?"}
+  MIN -->|"No"| ADDMORE["Show amount still needed"]
+  MIN -->|"Yes"| FEE["delivery_fee = zone fee<br/>total = subtotal - discount + fee"]
+  PICKUP --> DATE["Pick date: only orderable dates<br/>(room left, before cutoff)"]
+  FEE --> DATE
+  DATE --> SLOTS{"Date has time slots? (P1)"}
+  SLOTS -->|"No"| SUMMARY["Order summary shows date,<br/>pickup address / delivery address"]
+  SLOTS -->|"Yes"| SLOT{"Slot below max_orders?"}
+  SLOT -->|"No"| SLOTFULL["Slot hidden: choose another"]
+  SLOTFULL --> SLOTS
+  SLOT -->|"Yes"| SUMMARY
+  SUMMARY --> DAY(["Fulfillment day: order is ready"])
+  DAY --> HOW{"Method"}
+  HOW -->|"Pickup"| SHOWUP{"Customer arrives<br/>with order number?"}
+  SHOWUP -->|"Yes"| DONE(["Owner marks completed"])
+  SHOWUP -->|"No: no-show"| NOSHOW["WhatsApp reminder;<br/>hold or cancel per policy"]
+  HOW -->|"Delivery"| COURIER["out_for_delivery"]
+  COURIER --> DELIVERED{"Delivered?"}
+  DELIVERED -->|"Yes"| DONE
+  DELIVERED -->|"No"| BACK["Back to ready,<br/>call customer, reschedule"]

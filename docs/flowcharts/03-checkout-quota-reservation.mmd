@@ -1,0 +1,25 @@
+---
+title: 03 Checkout and quota reservation (reserve, expire, release)
+---
+flowchart TD
+  CLICK(["Customer taps Place order"]) --> CHECK{"Batch open and<br/>before date cutoff?"}
+  CHECK -->|"No"| CLOSED["Error: ordering closed<br/>for this date"]
+  CHECK -->|"Yes"| PRICE["Server recomputes prices<br/>from batch_products (never trusts the browser)"]
+  PRICE --> TX["BEGIN transaction<br/>find or create customer by phone, then email<br/>insert order + order_items (name/price snapshots)"]
+  TX --> DATE{"reserve_order_quota():<br/>date remaining units<br/>>= order units?"}
+  DATE -->|"No"| R1["ROLLBACK<br/>DATE_SOLD_OUT"]
+  R1 --> PICK["Show other dates with room;<br/>the full date is hidden"]
+  DATE -->|"Yes"| ITEM{"Each item with quota_qty:<br/>remaining >= quantity?"}
+  ITEM -->|"No"| R2["ROLLBACK<br/>ITEM_SOLD_OUT"]
+  R2 --> CARTFIX["Back to cart, item marked<br/>sold out"]
+  ITEM -->|"Yes"| HOLD["quota_state = reserved<br/>payment_due_at = now + payment window<br/>COMMIT"]
+  HOLD --> INV{"Gateway invoice<br/>created?"}
+  INV -->|"No: gateway error"| RETRY["Order page shows Try paying again;<br/>hold kept until payment_due_at"]
+  INV -->|"Yes"| PAYING["Customer pays<br/>invoice expires at payment_due_at"]
+  PAYING --> RESULT{"Paid in time?"}
+  RESULT -->|"Yes"| SOLD["mark_order_quota_sold()<br/>reserved -> sold, status paid"]
+  RESULT -->|"No"| JOB["Scheduler: expire_unpaid_orders()"]
+  RETRY --> JOB
+  JOB --> PROOF{"Transfer proof<br/>awaiting review?"}
+  PROOF -->|"Yes"| KEEP["Keep hold;<br/>owner decides (flow 04)"]
+  PROOF -->|"No"| RELEASE["release_order_quota()<br/>status cancelled, reason payment_timeout<br/>date reappears if it had been full"]

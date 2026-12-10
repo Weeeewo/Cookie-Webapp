@@ -1,0 +1,27 @@
+---
+title: 06 Pre-order batch lifecycle (batch_status enum)
+---
+flowchart TD
+  CREATE(["Owner creates batch<br/>status draft"]) --> SETUP["Add pickup dates with capacity<br/>(e.g. Sat = 144 pieces),<br/>add menu items, open/close times"]
+  SETUP --> READY{"At least 1 active date<br/>and 1 available item?"}
+  READY -->|"No"| SETUP
+  READY -->|"Yes"| PUBLISH["Publish: status scheduled<br/>shown as upcoming"]
+  PUBLISH --> OPENS{"opens_at reached?"}
+  OPENS -->|"No"| PUBLISH
+  OPENS -->|"Yes"| OPEN["status open<br/>customers can order"]
+  OPEN --> CLOSES{"closes_at reached<br/>or owner closes early?"}
+  CLOSES -->|"No"| OPEN
+  CLOSES -->|"Yes"| CLOSED["status closed<br/>no new orders"]
+  CLOSED --> UNPAID{"Unpaid orders left?"}
+  UNPAID -->|"Yes"| EXPIRE["Wait for payment_due_at;<br/>scheduler cancels the rest"]
+  EXPIRE --> UNPAID
+  UNPAID -->|"No"| PROD["Owner: Start production<br/>status in_production<br/>confirmed orders -> in_production<br/>production list printed"]
+  PROD --> FULFIL["First pickup date:<br/>status fulfilling<br/>packing list per date"]
+  FULFIL --> DONE{"Every order completed,<br/>cancelled or refunded?"}
+  DONE -->|"No"| FOLLOW["Chase no-shows and refunds<br/>(flows 07, 10)"]
+  FOLLOW --> DONE
+  DONE -->|"Yes"| ARCHIVE(["status archived<br/>kept for reports;<br/>duplicate to start next batch"])
+
+  OPEN -.->|"Owner calls it off"| CANCEL["status cancelled<br/>cancel all orders, refund paid ones"]
+  PUBLISH -.->|"Owner calls it off"| CANCEL
+  CLOSED -.->|"Owner calls it off"| CANCEL

@@ -1,0 +1,325 @@
+---
+title: "Pre-order app: MVP ERD (19 tables)"
+---
+erDiagram
+  products {
+    uuid id PK
+    uuid category_id FK
+    varchar name
+    varchar name_en
+    varchar slug UK
+    text description
+    text description_en
+    text ingredients
+    text_array allergens
+    boolean is_seasonal
+    product_status status
+    int sort_order
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }
+  product_variants {
+    uuid id PK
+    uuid product_id FK
+    varchar name
+    varchar name_en
+    varchar sku UK
+    bigint price
+    int units_per_item
+    boolean is_default
+    boolean is_active
+    int sort_order
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }
+  product_images {
+    uuid id PK
+    uuid product_id FK
+    text storage_key
+    text url
+    varchar alt_text
+    varchar alt_text_en
+    int width
+    int height
+    boolean is_primary
+    int sort_order
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  preorder_batches {
+    uuid id PK
+    varchar name
+    varchar name_en
+    varchar slug UK
+    text description
+    text description_en
+    batch_status status
+    timestamptz opens_at
+    timestamptz closes_at
+    int payment_window_minutes
+    bigint min_order_amount
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }
+  fulfillment_dates {
+    uuid id PK
+    uuid batch_id FK
+    date fulfill_date
+    int capacity_units
+    int reserved_units
+    int sold_units
+    timestamptz order_cutoff_at
+    text pickup_note
+    boolean is_active
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  batch_products {
+    uuid id PK
+    uuid batch_id FK
+    uuid product_variant_id FK
+    bigint price_override
+    int quota_qty
+    int reserved_qty
+    int sold_qty
+    boolean is_available
+    int sort_order
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  customers {
+    uuid id PK
+    varchar full_name
+    varchar email UK
+    varchar phone UK
+    locale_code preferred_locale
+    boolean whatsapp_opt_in
+    boolean marketing_opt_in
+    timestamptz email_verified_at
+    text admin_note
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }
+  carts {
+    uuid id PK
+    varchar session_token UK
+    uuid customer_id FK
+    uuid batch_id FK
+    cart_status status
+    uuid converted_order_id FK
+    timestamptz expires_at
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  cart_items {
+    uuid id PK
+    uuid cart_id FK
+    uuid batch_product_id FK
+    int quantity
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  orders {
+    uuid id PK
+    varchar order_number UK
+    varchar public_token UK
+    uuid customer_id FK
+    uuid batch_id FK
+    uuid fulfillment_date_id FK
+    uuid fulfillment_slot_id FK
+    fulfillment_method fulfillment_method
+    order_status status
+    quota_state quota_state
+    order_source source
+    locale_code locale
+    varchar customer_name
+    varchar customer_phone
+    varchar customer_email
+    uuid address_id FK
+    uuid delivery_zone_id FK
+    jsonb delivery_address
+    char currency
+    bigint subtotal_amount
+    bigint discount_amount
+    bigint delivery_fee
+    bigint total_amount
+    bigint amount_paid
+    bigint amount_refunded
+    text customer_note
+    text gift_message
+    text admin_note
+    timestamptz payment_due_at
+    timestamptz paid_at
+    timestamptz confirmed_at
+    timestamptz ready_at
+    timestamptz completed_at
+    timestamptz cancelled_at
+    text cancel_reason
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  order_items {
+    uuid id PK
+    uuid order_id FK
+    uuid batch_product_id FK
+    uuid product_id FK
+    uuid product_variant_id FK
+    varchar product_name
+    varchar variant_name
+    bigint unit_price
+    int quantity
+    int units_per_item
+    bigint line_total
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  order_status_history {
+    uuid id PK
+    uuid order_id FK
+    order_status from_status
+    order_status to_status
+    actor_type actor_type
+    uuid actor_admin_id FK
+    text note
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  payments {
+    uuid id PK
+    uuid order_id FK
+    payment_provider provider
+    payment_method method
+    payment_kind kind
+    bigint amount
+    char currency
+    payment_status status
+    varchar provider_payment_id
+    text checkout_url
+    timestamptz expires_at
+    timestamptz paid_at
+    text failure_reason
+    uuid verified_by FK
+    timestamptz verified_at
+    jsonb raw_response
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  payment_events {
+    uuid id PK
+    payment_provider provider
+    varchar provider_event_id
+    varchar event_type
+    uuid payment_id FK
+    boolean signature_valid
+    jsonb payload
+    timestamptz processed_at
+    text processing_error
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  refunds {
+    uuid id PK
+    uuid order_id FK
+    uuid payment_id FK
+    bigint amount
+    refund_method method
+    refund_status status
+    text reason
+    text destination_details
+    varchar provider_refund_id
+    uuid processed_by FK
+    timestamptz processed_at
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  notifications {
+    uuid id PK
+    uuid order_id FK
+    uuid customer_id FK
+    notification_channel channel
+    varchar template_key
+    locale_code locale
+    varchar recipient
+    varchar dedupe_key UK
+    notification_status status
+    varchar provider
+    varchar provider_message_id
+    jsonb payload
+    int attempts
+    timestamptz send_after
+    timestamptz sent_at
+    text error_message
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  admin_users {
+    uuid id PK
+    varchar email UK
+    varchar full_name
+    admin_role role
+    text password_hash
+    boolean is_active
+    int failed_login_count
+    timestamptz locked_until
+    timestamptz last_login_at
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }
+  audit_logs {
+    uuid id PK
+    uuid admin_user_id FK
+    actor_type actor_type
+    varchar action
+    varchar entity_type
+    uuid entity_id
+    jsonb before
+    jsonb after
+    inet ip_address
+    text user_agent
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  settings {
+    varchar key PK
+    jsonb value
+    text description
+    uuid updated_by FK
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  admin_users |o--o{ preorder_batches : "created_by"
+  product_variants ||--o{ batch_products : "product_variant_id"
+  customers |o--o{ carts : "customer_id"
+  preorder_batches |o--o{ carts : "batch_id"
+  orders |o--o{ carts : "converted_order_id"
+  batch_products ||--o{ cart_items : "batch_product_id"
+  customers ||--o{ orders : "customer_id"
+  preorder_batches ||--o{ orders : "batch_id"
+  fulfillment_dates ||--o{ orders : "fulfillment_date_id"
+  batch_products ||--o{ order_items : "batch_product_id"
+  products ||--o{ order_items : "product_id"
+  product_variants ||--o{ order_items : "product_variant_id"
+  admin_users |o--o{ order_status_history : "actor_admin_id"
+  orders ||--o{ payments : "order_id"
+  admin_users |o--o{ payments : "verified_by"
+  payments |o--o{ payment_events : "payment_id"
+  orders ||--o{ refunds : "order_id"
+  payments |o--o{ refunds : "payment_id"
+  admin_users |o--o{ refunds : "processed_by"
+  orders |o--o{ notifications : "order_id"
+  customers |o--o{ notifications : "customer_id"
+  admin_users |o--o{ audit_logs : "admin_user_id"
+  admin_users |o--o{ settings : "updated_by"
+  products ||--o{ product_variants : "product_id"
+  products ||--o{ product_images : "product_id"
+  preorder_batches ||--o{ fulfillment_dates : "batch_id"
+  preorder_batches ||--o{ batch_products : "batch_id"
+  carts ||--o{ cart_items : "cart_id"
+  orders ||--o{ order_items : "order_id"
+  orders ||--o{ order_status_history : "order_id"

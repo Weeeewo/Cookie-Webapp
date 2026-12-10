@@ -1,0 +1,48 @@
+---
+title: 14 Site map and screen navigation (from the pitch sketches and Consumer POV breadboard)
+---
+flowchart LR
+  subgraph PUBLIC["Public site (mobile-first, ID / EN)"]
+    HOME["Home"]
+    MENU["Menu<br/>add to cart, view-cart pop-up"]
+    SEAS["Seasonal<br/>upcoming, current + add to cart,<br/>all past flavours pop-up"]
+    PDP["Product detail<br/>photo, allergens, price (P1)"]
+    CART["Order / Cart<br/>edit amount, delete, total"]
+    CHECK["Checkout<br/>contact, pickup date, note"]
+    PAY["Gateway payment page"]
+    CONF["Confirmation"]
+    TRACK["Track order<br/>(secret link)"]
+    INFO["How to order, FAQ,<br/>About, Contact (P1)"]
+  end
+  subgraph ADMIN["Admin dashboard"]
+    DASH["Dashboard"]
+    AORD["Orders"]
+    APROD["Production list"]
+    APACK["Packing list"]
+    AMENU["Menu page"]
+    ASEAS["Seasonals page"]
+    ABATCH["Batches and dates"]
+    AREP["Reports, CSV export,<br/>customers (P1)"]
+    ASET["Settings"]
+  end
+  HOME --> MENU
+  HOME --> SEAS
+  HOME --> CART
+  HOME --> INFO
+  MENU --> PDP
+  SEAS --> PDP
+  MENU -->|"view cart"| CART
+  SEAS --> CART
+  PDP --> CART
+  CART -->|"Checkout"| CHECK
+  CHECK --> PAY
+  PAY --> CONF
+  CONF --> TRACK
+  DASH --> AORD
+  DASH --> APROD
+  DASH --> APACK
+  DASH --> AMENU
+  DASH --> ASEAS
+  DASH --> ABATCH
+  DASH --> AREP
+  DASH --> ASET

@@ -1,0 +1,31 @@
+---
+title: 04 Payment flow (gateway P0, manual bank transfer P1)
+---
+flowchart TD
+  START(["Order reserved:<br/>status pending_payment"]) --> METHOD{"Payment method"}
+
+  METHOD -->|"Gateway (P0)"| HOOK["Gateway webhook arrives"]
+  HOOK --> SIG{"Signature / callback<br/>token valid?"}
+  SIG -->|"No"| REJECT["Log payment_event<br/>signature_valid=false, ignore"]
+  SIG -->|"Yes"| DUP{"provider_event_id<br/>already processed?"}
+  DUP -->|"Yes"| ACK["Return 200, do nothing"]
+  DUP -->|"No"| KIND{"Event type"}
+  KIND -->|"expired / failed"| EXP["payment = expired or failed;<br/>customer may retry until payment_due_at"]
+  KIND -->|"paid"| AMT{"Amount = order total<br/>and currency IDR?"}
+  AMT -->|"No"| FLAG["Hold for owner review<br/>+ admin alert"]
+  AMT -->|"Yes"| STATE{"Order still<br/>pending_payment?"}
+  STATE -->|"Yes"| PAID["mark_order_quota_sold()<br/>status paid, amount_paid set<br/>queue payment_received"]
+  STATE -->|"No: cancelled by timeout"| LATE{"reserve_order_quota()<br/>succeeds again?"}
+  LATE -->|"Yes"| REINSTATE["Reinstate: status paid<br/>history note: late payment"]
+  LATE -->|"No: sold out"| REFUND["Owner refunds manually<br/>(flow 10) + apology message"]
+
+  METHOD -->|"Bank transfer (P1)"| SHOW["Show bank account, exact amount,<br/>deadline, Upload proof button"]
+  SHOW --> UP{"Proof uploaded before<br/>payment_due_at?"}
+  UP -->|"No"| TIMEOUT["Auto-cancel by scheduler<br/>(flow 03)"]
+  UP -->|"Yes"| FILE{"Image/PDF, max 5 MB?"}
+  FILE -->|"No"| SHOW
+  FILE -->|"Yes"| REVIEW["payment = awaiting_verification<br/>auto-cancel paused, owner alerted"]
+  REVIEW --> MATCH{"Owner sees the money<br/>in the bank account?"}
+  MATCH -->|"Yes"| PAID
+  MATCH -->|"No"| REJ["Proof rejected with reason;<br/>customer can upload again"]
+  REJ --> UP

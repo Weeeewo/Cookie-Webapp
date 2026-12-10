@@ -1,0 +1,37 @@
+---
+title: 01 System architecture overview
+---
+flowchart LR
+  subgraph Users
+    CUST["Customer<br/>phone browser"]
+    OWNER["Owner / staff<br/>phone or laptop"]
+  end
+
+  subgraph APP["Web app (one deployable)"]
+    WEB["Public site<br/>Home, Menu, Seasonal, Cart,<br/>Checkout, Track order<br/>ID / EN, server-rendered"]
+    ADMIN["Admin dashboard<br/>orders, production, packing,<br/>menu, batches, reports"]
+    API["API layer<br/>validation, pricing,<br/>quota reservation, RBAC"]
+    JOBS["Scheduler (every minute)<br/>expire_unpaid_orders()<br/>send notification outbox"]
+  end
+
+  DB[("PostgreSQL<br/>schema.sql")]
+  FILES[("File storage<br/>product photos: public CDN<br/>payment proofs: private")]
+  GW["Payment gateway<br/>Xendit or Midtrans<br/>QRIS, VA, e-wallet"]
+  MAIL["Email provider"]
+  WA["WhatsApp<br/>P0: click-to-chat link<br/>P1: API provider"]
+  ANALYTICS["Analytics<br/>privacy-friendly, P1"]
+
+  CUST --> WEB
+  OWNER --> ADMIN
+  WEB --> API
+  ADMIN --> API
+  API --> DB
+  JOBS --> DB
+  API -->|"upload / signed URL"| FILES
+  WEB -->|"product photos"| FILES
+  API -->|"create invoice"| GW
+  CUST -->|"pays on hosted page"| GW
+  GW -->|"webhook: paid / expired"| API
+  JOBS -->|"queued emails"| MAIL
+  JOBS -->|"queued messages, P1"| WA
+  WEB -.->|"page views"| ANALYTICS

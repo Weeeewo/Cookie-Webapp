@@ -1,0 +1,30 @@
+---
+title: 08 Admin order handling (verify, update status, production and packing lists)
+---
+flowchart TD
+  START(["Owner opens dashboard"]) --> HOME["Home: open batch, units left per date,<br/>new orders, money owed, proofs to review"]
+  HOME --> TASK{"What now?"}
+
+  TASK -->|"Order came in by DM"| MANUAL["Create order for customer<br/>source = admin, same quota check"]
+  MANUAL --> MQ{"Room on that date?"}
+  MQ -->|"No"| MFULL["Offer another date"]
+  MQ -->|"Yes"| MLINK["Send payment link by WhatsApp<br/>(click-to-chat)"]
+
+  TASK -->|"Proof to review (P1)"| PROOF{"Money in bank?"}
+  PROOF -->|"Yes"| APPROVE["Approve: order paid"]
+  PROOF -->|"No"| REJECT["Reject with reason"]
+
+  TASK -->|"New paid orders"| CONFIRM["Confirm orders<br/>(bulk select, or auto-confirm)"]
+  CONFIRM --> CLOSED{"Batch closed?"}
+  CLOSED -->|"No"| HOME
+  CLOSED -->|"Yes"| PRODLIST["Start production:<br/>production list per date and item<br/>(v_production_list), print or CSV"]
+  PRODLIST --> BAKE["Bake"]
+  BAKE --> PACK["Packing list per date<br/>(v_packing_list): items, notes, gift messages"]
+  PACK --> MARKREADY["Mark orders ready (bulk)<br/>queue order_ready message"]
+  MARKREADY --> HANDOVER{"Customer collected?"}
+  HANDOVER -->|"Yes"| COMPLETE(["Mark completed"])
+  HANDOVER -->|"No"| CHASE["WhatsApp reminder<br/>(flow 07 no-show)"]
+
+  TASK -->|"Customer wants a change"| CHANGE{"Before production?"}
+  CHANGE -->|"Yes"| REPLACE["Cancel and re-place order<br/>(quota released and re-checked)"]
+  CHANGE -->|"No"| DECLINE["Decline or handle offline;<br/>add admin note"]

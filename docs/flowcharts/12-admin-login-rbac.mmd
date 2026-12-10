@@ -1,0 +1,27 @@
+---
+title: 12 Admin login and role-based access
+---
+flowchart TD
+  START(["Visit /admin/..."]) --> SESSION{"Valid session cookie?"}
+  SESSION -->|"Yes"| ACTIVE
+  SESSION -->|"No"| LOGIN["Login form: email + password"]
+  LOGIN --> LOCKED{"locked_until in the future,<br/>or IP rate limit hit?"}
+  LOCKED -->|"Yes"| WAIT["Error: try again later<br/>(same message for any email)"]
+  LOCKED -->|"No"| VERIFY{"Email found and<br/>argon2id hash matches?"}
+  VERIFY -->|"No"| FAILCOUNT["failed_login_count + 1<br/>generic error message"]
+  FAILCOUNT --> FIVE{"5 failures in a row?"}
+  FIVE -->|"Yes"| LOCK["locked_until = now + 15 min<br/>email the owner"]
+  FIVE -->|"No"| LOGIN
+  VERIFY -->|"Yes"| NEWSESSION["Reset counter, last_login_at<br/>new session: HttpOnly, Secure, SameSite=Lax"]
+  NEWSESSION --> ACTIVE{"is_active and<br/>not deleted?"}
+  ACTIVE -->|"No"| DENIED["Sign out, error: account disabled"]
+  ACTIVE -->|"Yes"| ACTION["Request an action"]
+  ACTION --> ROLE{"Role allows it?"}
+  ROLE -->|"owner"| ALLOW["Allowed: everything"]
+  ROLE -->|"staff"| STAFF{"Orders, production, packing,<br/>proof review?"}
+  STAFF -->|"Yes"| ALLOW
+  STAFF -->|"No: settings, users,<br/>refunds, prices"| FORBID["403 + audit_logs row"]
+  ROLE -->|"courier (P2)"| COURIER{"Own delivery list?"}
+  COURIER -->|"Yes"| ALLOW
+  COURIER -->|"No"| FORBID
+  ALLOW --> AUDIT(["Perform + audit_logs row<br/>for changes"])

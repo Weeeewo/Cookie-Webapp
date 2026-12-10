@@ -1,0 +1,34 @@
+---
+title: 10 Refund and cancellation flow
+---
+flowchart TD
+  START(["Cancellation requested"]) --> WHO{"Who / why?"}
+  WHO -->|"System: payment timeout"| AUTO["expire_unpaid_orders()<br/>(flow 03)"]
+  WHO -->|"Customer asks (WhatsApp)"| CUSTREQ{"Order status?"}
+  WHO -->|"Owner decides"| OWN{"Order status?"}
+  WHO -->|"Whole batch cancelled"| BATCH["Loop over every<br/>non-final order in batch"]
+  BATCH --> OWN
+
+  CUSTREQ -->|"pending_payment"| FREE["Cancel now, no money involved"]
+  CUSTREQ -->|"paid / confirmed"| POLICY{"Before cancellation<br/>deadline in settings?"}
+  POLICY -->|"No"| DENY["Owner may refuse;<br/>reply with policy"]
+  POLICY -->|"Yes"| OWN
+  CUSTREQ -->|"in_production or later"| DENY
+
+  OWN -->|"pending_payment"| FREE
+  OWN -->|"paid and later"| REASON["Cancel with reason<br/>status cancelled"]
+  FREE --> RELEASE["release_order_quota()<br/>history row + notify customer"]
+  REASON --> RELEASE
+  RELEASE --> MONEY{"amount_paid > 0?"}
+  MONEY -->|"No"| ENDNO(["Done: cancelled"])
+  MONEY -->|"Yes"| AMOUNT["Owner decides refund amount<br/>(full or partial)"]
+  AMOUNT --> HOW{"Refund method"}
+  HOW -->|"MVP: manual transfer"| BANK["Ask customer for bank account;<br/>owner transfers, records reference"]
+  HOW -->|"P2: gateway refund API"| API["Call gateway refund"]
+  BANK --> REC["refunds row completed<br/>amount_refunded += amount"]
+  API --> APIOK{"Gateway succeeded?"}
+  APIOK -->|"No"| BANK
+  APIOK -->|"Yes"| REC
+  REC --> FULLR{"amount_refunded = amount_paid?"}
+  FULLR -->|"Yes"| REFUNDED(["status refunded<br/>notify refund_processed"])
+  FULLR -->|"No"| PARTIAL(["Stays cancelled<br/>partial refund recorded"])

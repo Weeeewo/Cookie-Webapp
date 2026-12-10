@@ -1,0 +1,32 @@
+---
+title: 09 Notification flow (events to email / WhatsApp)
+---
+flowchart TD
+  subgraph EVENTS["Events (written in the same DB transaction as the change)"]
+    E1["order_placed<br/>pay link + deadline"]
+    E2["payment_reminder<br/>15 min before payment_due_at"]
+    E3["payment_received"]
+    E4["order_cancelled<br/>timeout or owner"]
+    E5["order_ready<br/>+ day-before pickup reminder"]
+    E6["refund_processed"]
+    E7["admin: new_paid_order,<br/>proof_uploaded"]
+  end
+  EVENTS --> OUTBOX["Insert notifications row per channel<br/>status queued, dedupe_key unique"]
+  OUTBOX --> DUPE{"dedupe_key<br/>already exists?"}
+  DUPE -->|"Yes"| SKIPD["Skip: already sent"]
+  DUPE -->|"No"| WORKER["Worker picks rows where<br/>send_after <= now"]
+  WORKER --> CH{"Channel"}
+  CH -->|"Email (P0)"| HASMAIL{"Recipient email present?"}
+  HASMAIL -->|"No"| SKIPPED["status skipped"]
+  HASMAIL -->|"Yes"| SENDMAIL["Send via email provider<br/>in order.locale (ID/EN)"]
+  CH -->|"WhatsApp API (P1)"| OPTIN{"whatsapp_opt_in<br/>and approved template?"}
+  OPTIN -->|"No"| SKIPPED
+  OPTIN -->|"Yes"| SENDWA["Send template message"]
+  SENDMAIL --> OK{"Provider accepted?"}
+  SENDWA --> OK
+  OK -->|"Yes"| SENT(["status sent"])
+  OK -->|"No"| TRIES{"attempts < 5?"}
+  TRIES -->|"Yes"| BACKOFF["send_after = now + backoff<br/>(1, 5, 15, 60 min)"]
+  BACKOFF --> WORKER
+  TRIES -->|"No"| FAILED["status failed<br/>shown on admin order page"]
+  NOTE["P0 WhatsApp = click-to-chat:<br/>prefilled wa.me links on the confirmation<br/>and admin order pages, nothing sent automatically"]

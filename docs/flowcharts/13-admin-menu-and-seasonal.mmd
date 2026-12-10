@@ -1,0 +1,28 @@
+---
+title: 13 Admin menu and seasonal management (from the pitch's Admin POV breadboard)
+---
+flowchart TD
+  MAIN(["Admin main view"]) --> WHICH{"Which page?"}
+  WHICH -->|"Menu page"| MENU["Edit Menu:<br/>list of regular items"]
+  WHICH -->|"Seasonals page"| SEAS{"Which seasonal view?"}
+
+  MENU --> EDIT["Add / edit item:<br/>name, price, photo, description, allergens"]
+  EDIT --> VALID{"Name set, price >= 0,<br/>photo JPG/PNG/WebP <= 5 MB?"}
+  VALID -->|"No"| ERR["Show field errors"]
+  ERR --> EDIT
+  VALID -->|"Yes"| HASORD{"Item already in<br/>placed orders?"}
+  HASORD -->|"Yes"| SNAP["Save: old orders keep their<br/>snapshot name and price"]
+  HASORD -->|"No"| SAVE["Save"]
+  SNAP --> REMOVE{"Owner removing the item?"}
+  SAVE --> REMOVE
+  REMOVE -->|"Yes"| ARCH["Archive (soft delete);<br/>never hard-delete sold items"]
+  REMOVE -->|"No"| OFFER["Offer it in a batch:<br/>batch_products, optional quota / price"]
+
+  SEAS -->|"Upcoming seasonal flavours"| UP["Seasonal items in a scheduled batch<br/>(shown as Coming soon)"]
+  SEAS -->|"Current seasonal menu"| CUR["Seasonal items in the open batch:<br/>add, remove, set quota, mark sold out"]
+  SEAS -->|"All existing seasonal flavours"| ALL["Archive of every seasonal item;<br/>bring one back into a new batch"]
+  UP --> EDIT
+  CUR --> OPENB{"Batch open and the item<br/>has orders?"}
+  OPENB -->|"Yes"| PAUSE["Can only set is_available = false<br/>(existing orders stay)"]
+  OPENB -->|"No"| OFFER
+  ALL --> OFFER

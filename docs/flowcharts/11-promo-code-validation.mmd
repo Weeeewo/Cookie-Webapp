@@ -1,0 +1,23 @@
+---
+title: 11 Promo code validation (P2, Suggested addition)
+---
+flowchart TD
+  START(["Customer enters a code in the cart"]) --> NORM["Trim and upper-case"]
+  NORM --> FOUND{"Code exists, is_active,<br/>not deleted?"}
+  FOUND -->|"No"| E1["Error: code not found"]
+  FOUND -->|"Yes"| WINDOW{"now between<br/>starts_at and ends_at?"}
+  WINDOW -->|"No"| E2["Error: code expired / not started"]
+  WINDOW -->|"Yes"| BATCH{"batch_id empty or<br/>equal to cart batch?"}
+  BATCH -->|"No"| E3["Error: not valid for this batch"]
+  BATCH -->|"Yes"| MIN{"subtotal >= min_subtotal_amount?"}
+  MIN -->|"No"| E4["Error: spend Rp X more"]
+  MIN -->|"Yes"| TOTAL{"times_used < usage_limit_total?"}
+  TOTAL -->|"No"| E5["Error: code fully used"]
+  TOTAL -->|"Yes"| PER{"Uses by this phone/email<br/>< usage_limit_per_customer?<br/>(voided redemptions don't count)"}
+  PER -->|"No"| E6["Error: already used"]
+  PER -->|"Yes"| CALC["discount = percent x subtotal, capped by max_discount_amount<br/>or fixed_amount; never more than subtotal"]
+  CALC --> SHOW["Show discount in cart (not yet held)"]
+  SHOW --> PLACE["Place order: same checks again inside<br/>the checkout transaction, promo row locked"]
+  PLACE --> STILL{"Still valid?"}
+  STILL -->|"No"| E7["Order not placed: cart shows<br/>new total without the code"]
+  STILL -->|"Yes"| REDEEM(["times_used + 1, promo_redemptions row;<br/>voided + count returned if the order is cancelled"])

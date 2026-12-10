@@ -1,0 +1,41 @@
+---
+title: 05 Order status state machine (order_status enum)
+---
+stateDiagram-v2
+  [*] --> pending_payment: order placed, quota reserved
+
+  pending_payment --> paid: payment succeeded or transfer proof approved
+  pending_payment --> cancelled: payment timeout, or customer or owner cancels
+
+  paid --> confirmed: owner accepts (or auto-confirm setting)
+  paid --> cancelled: owner cancels, refund owed
+
+  confirmed --> in_production: owner starts production for the batch
+  confirmed --> cancelled: owner cancels, refund owed
+
+  in_production --> ready: baked and packed
+  in_production --> cancelled: owner only, reason required
+
+  ready --> completed: picked up (pickup)
+  ready --> out_for_delivery: courier leaves (P2 delivery)
+  ready --> cancelled: no-show after hold period (owner policy)
+
+  out_for_delivery --> completed: delivered
+  out_for_delivery --> ready: delivery failed, back at shop
+
+  cancelled --> paid: late payment and capacity still free
+  cancelled --> refunded: refund total = amount paid
+  completed --> refunded: full refund after a complaint
+
+  cancelled --> [*]
+  completed --> [*]
+  refunded --> [*]
+
+  note right of pending_payment
+    Holds reserved_units until payment_due_at.
+    Anything else in quota_state sold or released.
+  end note
+  note right of cancelled
+    Quota released on entry.
+    Partial refunds keep the order in cancelled or completed.
+  end note
