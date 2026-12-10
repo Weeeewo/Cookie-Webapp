@@ -24,6 +24,8 @@ cookies = {
 products = cookies.to_h do |name, (price, seasonal, description)|
   product = Product.find_or_initialize_by(name: name)
   product.update!(price: product.price || price, units_per_item: 12, is_seasonal: seasonal, description: description, status: "active")
+  photo = Rails.root.join("db/seeds/photos/#{name.parameterize}.webp")
+  product.photo.attach(io: photo.open("rb"), filename: photo.basename.to_s, content_type: "image/webp") if photo.exist? && !product.photo.attached?
   [ name, product ]
 end
 

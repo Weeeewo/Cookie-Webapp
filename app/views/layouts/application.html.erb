@@ -3,6 +3,8 @@
   <head>
     <title><%= [ content_for(:title), Setting.get("store_name") ].compact.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Cookie rumahan <%= Setting.get("store_name") %>, dipanggang sesuai pesanan. Pre-order online, bayar transfer, ambil di hari pilihanmu.">
+    <meta name="theme-color" content="#fbe1ea">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="<%= Setting.get("store_name") %>">
     <meta name="mobile-web-app-capable" content="yes">
@@ -12,43 +14,93 @@
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
+    <%= render "layouts/fonts" %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="min-h-screen bg-cream text-cocoa antialiased">
-    <header class="sticky top-0 z-10 border-b border-cocoa/10 bg-cream/95 backdrop-blur">
-      <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-        <%= link_to Setting.get("store_name"), root_path, class: "font-serif text-xl font-bold tracking-tight" %>
-        <nav aria-label="Menu utama" class="flex items-center gap-1 text-sm font-medium">
-          <% [ [ "Home", root_path ], [ "Menu", menu_path ], [ "Seasonal", seasonal_path ] ].each do |label, path| %>
-            <%= link_to label, path, class: "hidden sm:inline-flex min-h-11 items-center rounded-full px-3 #{current_page?(path) ? "bg-dough" : "hover:bg-dough/60"}",
-                  aria: { current: (current_page?(path) ? "page" : nil) } %>
-          <% end %>
-          <%= render "layouts/cart_badge" %>
-        </nav>
+  <body class="flex min-h-screen flex-col bg-cream text-cocoa antialiased">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-cocoa focus:px-4 focus:py-2 focus:text-white">Langsung ke isi</a>
+
+    <% if (message = ticker_message) %>
+      <div class="ticker flex items-center overflow-hidden bg-blush" data-controller="ticker">
+        <p class="sr-only"><%= message %></p>
+        <div class="min-w-0 flex-1 overflow-hidden" aria-hidden="true">
+          <div class="ticker-track flex w-max">
+            <% 8.times do %>
+              <span class="whitespace-nowrap px-8 py-2.5 text-xs font-bold uppercase tracking-[0.18em]"><%= message %></span>
+              <span class="py-2.5 text-xs text-berry">●</span>
+            <% end %>
+          </div>
+        </div>
+        <button type="button" class="grid size-11 shrink-0 place-items-center border-l border-cocoa/10 text-cocoa/70 hover:text-cocoa"
+                data-action="ticker#toggle" aria-pressed="false" aria-label="Jeda teks berjalan">
+          <svg viewBox="0 0 24 24" class="size-4" fill="currentColor" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>
+        </button>
       </div>
-      <nav aria-label="Menu utama (ponsel)" class="flex gap-1 overflow-x-auto px-4 pb-2 text-sm font-medium sm:hidden">
-        <% [ [ "Home", root_path ], [ "Menu", menu_path ], [ "Seasonal", seasonal_path ] ].each do |label, path| %>
-          <%= link_to label, path, class: "inline-flex min-h-11 items-center rounded-full px-4 #{current_page?(path) ? "bg-dough" : ""}" %>
-        <% end %>
-      </nav>
+    <% end %>
+
+    <header class="sticky top-0 z-20 border-b border-cocoa/10 bg-cream/95 backdrop-blur" data-controller="dialog">
+      <div class="wrap grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-4 sm:h-20">
+        <div>
+          <button type="button" class="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-full px-2 font-bold sm:hidden" data-action="dialog#open">
+            <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <span class="sr-only">Buka menu</span>
+          </button>
+          <nav aria-label="Menu utama" class="hidden items-center gap-1 text-sm font-bold sm:flex">
+            <% ApplicationHelper::NAV_LINKS.each do |label, route| %>
+              <% path = public_send(route) %>
+              <%= link_to label, path, class: "inline-flex min-h-11 items-center rounded-full px-4 transition hover:bg-blush #{"bg-blush" if current_page?(path)}",
+                    aria: { current: (current_page?(path) ? "page" : nil) } %>
+            <% end %>
+          </nav>
+        </div>
+        <%= link_to Setting.get("store_name"), root_path, class: "font-display text-2xl font-black tracking-tight sm:text-3xl" %>
+        <div class="justify-self-end"><%= render "layouts/cart_badge" %></div>
+      </div>
+
+      <dialog data-dialog-target="dialog" aria-label="Menu" class="m-0 h-dvh max-h-none w-full max-w-none bg-cream p-0 text-cocoa">
+        <div class="wrap flex h-16 items-center justify-between">
+          <span class="font-display text-2xl font-black tracking-tight"><%= Setting.get("store_name") %></span>
+          <button type="button" class="btn-ghost" data-action="dialog#close">Tutup</button>
+        </div>
+        <nav aria-label="Menu utama (ponsel)" class="wrap mt-8 flex flex-col gap-2">
+          <% ApplicationHelper::NAV_LINKS.each do |label, route| %>
+            <%= link_to label, public_send(route), class: "display py-2 text-5xl hover:text-berry" %>
+          <% end %>
+        </nav>
+      </dialog>
     </header>
 
-    <div id="flash" class="mx-auto max-w-5xl px-4"><%= render "layouts/flash" %></div>
+    <div id="flash" class="wrap"><%= render "layouts/flash" %></div>
 
-    <main class="mx-auto max-w-5xl px-4 pb-16 pt-6">
+    <main id="main" class="flex-1 <%= "wrap pb-20 pt-10" unless content_for?(:bleed) %>">
       <%= yield %>
     </main>
 
-    <footer class="border-t border-cocoa/10 py-6 text-center text-sm text-cocoa/70">
-      <% if (wa = whatsapp_link(Setting.get("store_whatsapp"), "Halo #{Setting.get("store_name")}")) %>
-        <%= link_to "Tanya via WhatsApp", wa, class: "underline", target: "_blank", rel: "noopener" %> ·
-      <% end %>
-      <% if (ig = Setting.get("instagram_url")).present? %>
-        <%= link_to "Instagram", ig, class: "underline", target: "_blank", rel: "noopener" %> ·
-      <% end %>
-      © <%= Date.current.year %> <%= Setting.get("store_name") %>
+    <footer class="bg-cocoa text-white">
+      <div class="wrap grid gap-8 py-14 sm:grid-cols-[1fr_auto] sm:items-end">
+        <div>
+          <%= link_to Setting.get("store_name"), root_path, class: "display text-5xl sm:text-6xl" %>
+          <p class="mt-3 max-w-sm text-white/70">Cookie rumahan yang dipanggang sesuai pesanan. Pesan online, ambil di hari pilihanmu.</p>
+        </div>
+        <nav aria-label="Tautan bawah" class="flex flex-wrap gap-x-6 gap-y-1 text-sm font-bold uppercase tracking-wider">
+          <%= link_to "Menu", menu_path, class: "inline-flex min-h-11 items-center hover:text-blush" %>
+          <%= link_to "Seasonal", seasonal_path, class: "inline-flex min-h-11 items-center hover:text-blush" %>
+          <% if (wa = whatsapp_link(Setting.get("store_whatsapp"), "Halo #{Setting.get("store_name")}")) %>
+            <%= link_to "WhatsApp", wa, class: "inline-flex min-h-11 items-center hover:text-blush", target: "_blank", rel: "noopener" %>
+          <% end %>
+          <% if (ig = Setting.get("instagram_url")).present? %>
+            <%= link_to "Instagram", ig, class: "inline-flex min-h-11 items-center hover:text-blush", target: "_blank", rel: "noopener" %>
+          <% end %>
+        </nav>
+      </div>
+      <div class="wrap border-t border-white/10 py-5 text-xs text-white/60">
+        <p>© <%= Date.current.year %> <%= Setting.get("store_name") %></p>
+        <p class="mt-1">Foto:
+          <% ApplicationHelper::PHOTO_CREDITS.each_with_index do |(author, licence, page), i| %><%= ", " if i.positive? %><%= link_to author, page, class: "underline hover:text-white", target: "_blank", rel: "noopener" %> (<%= licence %>)<% end %>, via Wikimedia Commons.
+        </p>
+      </div>
     </footer>
   </body>
 </html>

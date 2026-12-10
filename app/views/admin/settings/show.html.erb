@@ -1,6 +1,6 @@
 <% content_for :title, "Pengaturan" %>
 <% accounts = Array(Setting.get("bank_accounts")) %>
-<h1 class="font-serif text-2xl font-bold">Pengaturan</h1>
+<h1 class="font-display text-2xl font-bold">Pengaturan</h1>
 <%= form_with scope: :settings, url: admin_settings_path, method: :patch, class: "card mt-4 space-y-4" do |f| %>
   <div><%= f.label :store_name, "Nama toko", class: "label" %><%= f.text_field :store_name, value: Setting.get("store_name"), class: "field", required: true %></div>
   <div class="grid gap-4 sm:grid-cols-2">

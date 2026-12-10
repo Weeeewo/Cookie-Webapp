@@ -4,8 +4,8 @@
 <% refundable = @order.amount_paid - @order.amount_refunded %>
 
 <div class="flex flex-wrap items-center justify-between gap-3">
-  <h1 class="font-serif text-2xl font-bold"><%= @order.order_number %> · <%= @order.customer_name %></h1>
-  <span class="rounded-full bg-dough px-3 py-1 text-sm font-semibold"><%= t("order_status.#{@order.status}") %></span>
+  <h1 class="font-display text-2xl font-bold"><%= @order.order_number %> · <%= @order.customer_name %></h1>
+  <span class="rounded-full bg-blush px-3 py-1 text-sm font-semibold"><%= t("order_status.#{@order.status}") %></span>
 </div>
 <% if @order.cancelled? && refundable.positive? %>
   <p class="mt-2 rounded-xl bg-red-50 px-4 py-2 text-sm font-semibold text-red-900 ring-1 ring-red-200">Refund owed: <%= rupiah(refundable) %></p>

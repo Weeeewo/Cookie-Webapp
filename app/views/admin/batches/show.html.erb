@@ -9,8 +9,8 @@
    }.fetch(@batch.status, []) %>
 <%= render "admin/catalog_tabs" %>
 <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-  <h1 class="font-serif text-2xl font-bold"><%= @batch.name %></h1>
-  <span class="rounded-full bg-dough px-3 py-1 text-sm font-semibold"><%= t("batch_status.#{@batch.status}") %></span>
+  <h1 class="font-display text-2xl font-bold"><%= @batch.name %></h1>
+  <span class="rounded-full bg-blush px-3 py-1 text-sm font-semibold"><%= t("batch_status.#{@batch.status}") %></span>
 </div>
 
 <div class="mt-3 flex flex-wrap gap-2">

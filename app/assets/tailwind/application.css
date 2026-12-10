@@ -1,29 +1,47 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #fbf6ef;
-  --color-dough: #f1e2cc;
-  --color-cocoa: #4a2e1f;
-  --color-caramel: #b8742f;
+  --color-cream: #fff8f6;
+  --color-blush: #fbe1ea;
+  --color-cocoa: #2b1a14;
+  --color-berry: #b8285f;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Montserrat", ui-sans-serif, system-ui, sans-serif;
 }
 
+@layer base {
+  :focus-visible { outline: 2px solid var(--color-berry); outline-offset: 3px; }
+}
+
+@utility wrap {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+@utility display {
+  @apply font-display font-black leading-[0.95] tracking-tight text-balance;
+}
+@utility eyebrow {
+  @apply text-xs font-bold uppercase tracking-[0.2em] text-berry;
+}
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold transition;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold uppercase tracking-wider transition duration-200 hover:-translate-y-px active:translate-y-0 active:scale-[0.98];
 }
 @utility btn-primary {
-  @apply btn bg-cocoa text-cream hover:bg-cocoa/90;
+  @apply btn bg-cocoa text-white hover:bg-berry;
+}
+@utility btn-accent {
+  @apply btn bg-berry text-white hover:bg-cocoa;
 }
 @utility btn-ghost {
-  @apply btn border border-cocoa/20 text-cocoa hover:bg-dough;
+  @apply btn border-2 border-cocoa/15 text-cocoa hover:border-cocoa;
 }
 @utility btn-danger {
   @apply btn bg-red-700 text-white hover:bg-red-800;
 }
 @utility btn-disabled {
-  @apply btn cursor-not-allowed bg-dough text-cocoa/50;
+  @apply btn cursor-not-allowed bg-blush text-cocoa/50 hover:translate-y-0;
 }
 @utility card {
-  @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-cocoa/5;
+  @apply rounded-3xl bg-white p-5 ring-1 ring-cocoa/5;
 }
 @utility field {
   @apply mt-1 block min-h-11 w-full rounded-xl border border-cocoa/20 bg-white px-3 text-base;
@@ -31,3 +49,14 @@
 @utility label {
   @apply block text-sm font-medium text-cocoa;
 }
+
+/* Ticker band above the header; pauses on hover, on its button and under reduced motion. */
+@keyframes ticker { to { transform: translateX(-50%); } }
+.ticker-track { animation: ticker 40s linear infinite; }
+.ticker:hover .ticker-track, .ticker.is-paused .ticker-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+}
+
+/* The hero's one entrance on load. */
+@keyframes enter { from { opacity: 0; transform: translateY(16px); } }

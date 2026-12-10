@@ -1,18 +1,26 @@
 <%# locals: (item:) %>
-<article class="card flex flex-col gap-3">
-  <%= product_photo(item.product_variant.product, size: 400) %>
-  <div class="flex-1">
-    <h3 class="font-semibold"><%= item.name %></h3>
-    <% if (description = item.product_variant.product.description).present? %>
-      <p class="mt-1 text-sm text-cocoa/70"><%= description %></p>
+<article class="group flex flex-col">
+  <div class="relative overflow-hidden rounded-3xl bg-blush [&>img]:transition [&>img]:duration-700 group-hover:[&>img]:scale-[1.03]">
+    <%= product_photo(item.product_variant.product, size: 600) %>
+    <% if item.sold_out? %>
+      <span class="absolute left-3 top-3 rounded-full bg-cocoa px-3 py-1 text-xs font-bold uppercase tracking-wider text-white">Habis</span>
     <% end %>
   </div>
-  <div class="flex items-center justify-between gap-2">
-    <span class="font-semibold"><%= rupiah(item.price) %></span>
+  <div class="mt-4 flex-1">
+    <div class="flex items-baseline justify-between gap-3">
+      <h3 class="font-display text-lg font-extrabold leading-tight"><%= item.name %></h3>
+      <span class="shrink-0 font-bold text-berry"><%= rupiah(item.price) %></span>
+    </div>
+    <p class="mt-1 text-xs font-bold uppercase tracking-wider text-cocoa/60">Isi <%= item.product_variant.units_per_item %> pcs</p>
+    <% if (description = item.product_variant.product.description).present? %>
+      <p class="mt-2 text-sm text-cocoa/75"><%= description %></p>
+    <% end %>
+  </div>
+  <div class="mt-4">
     <% if item.sold_out? %>
-      <span class="btn-disabled" aria-disabled="true">Habis</span>
+      <span class="btn-disabled w-full" aria-disabled="true">Habis</span>
     <% else %>
-      <%= button_to "+ Keranjang", cart_items_path, params: { batch_product_id: item.id }, class: "btn-primary",
+      <%= button_to "+ Keranjang", cart_items_path, params: { batch_product_id: item.id }, class: "btn-primary w-full", form_class: "w-full",
             aria: { label: "Tambah #{item.name} ke keranjang" } %>
     <% end %>
   </div>

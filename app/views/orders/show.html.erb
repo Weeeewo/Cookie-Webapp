@@ -3,8 +3,8 @@
 <% proof = payment&.latest_proof %>
 
 <div class="flex flex-wrap items-center justify-between gap-3">
-  <h1 class="font-serif text-3xl font-bold">Pesanan <%= @order.order_number %></h1>
-  <span class="rounded-full bg-dough px-3 py-1 text-sm font-semibold"><%= t("order_status.#{@order.status}") %></span>
+  <h1 class="font-display text-3xl font-bold">Pesanan <%= @order.order_number %></h1>
+  <span class="rounded-full bg-blush px-3 py-1 text-sm font-semibold"><%= t("order_status.#{@order.status}") %></span>
 </div>
 <p class="mt-1 text-sm text-cocoa/70">Simpan halaman ini untuk melihat status pesananmu.</p>
 
@@ -48,7 +48,7 @@
             <% end %>
             <div>
               <%= f.label :file, "Foto atau PDF bukti transfer (maks. 5 MB)", class: "label" %>
-              <%= f.file_field :file, accept: PaymentProof::TYPES.join(","), required: true, class: "mt-1 block w-full text-sm file:mr-3 file:min-h-11 file:rounded-full file:border-0 file:bg-dough file:px-4 file:font-semibold" %>
+              <%= f.file_field :file, accept: PaymentProof::TYPES.join(","), required: true, class: "mt-1 block w-full text-sm file:mr-3 file:min-h-11 file:rounded-full file:border-0 file:bg-blush file:px-4 file:font-semibold" %>
             </div>
             <div class="grid gap-4 sm:grid-cols-3">
               <div><%= f.label :sender_bank, "Bank pengirim", class: "label" %><%= f.text_field :sender_bank, class: "field", maxlength: 60 %></div>

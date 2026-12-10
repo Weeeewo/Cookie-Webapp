@@ -1,5 +1,5 @@
 <% content_for :title, "Pesanan" %>
-<h1 class="font-serif text-2xl font-bold">Pesanan</h1>
+<h1 class="font-display text-2xl font-bold">Pesanan</h1>
 
 <%= form_with url: admin_orders_path, method: :get, class: "card mt-4 grid gap-3 sm:grid-cols-4" do |f| %>
   <div class="sm:col-span-2"><%= f.label :q, "Cari nomor, nama atau HP", class: "label" %><%= f.search_field :q, value: params[:q], class: "field" %></div>
@@ -25,7 +25,7 @@
         <p class="text-sm text-cocoa/70"><%= l(order.fulfillment_date.fulfill_date, format: :short) %> · <%= rupiah(order.total_amount) %>
           <% if order.amount_owed.positive? && !order.cancelled? && !order.refunded? %><span class="text-red-700">· kurang <%= rupiah(order.amount_owed) %></span><% end %></p>
       </div>
-      <span class="rounded-full bg-dough px-3 py-1 text-sm"><%= t("order_status.#{order.status}") %></span>
+      <span class="rounded-full bg-blush px-3 py-1 text-sm"><%= t("order_status.#{order.status}") %></span>
     <% end %></li>
   <% end %>
 </ul>

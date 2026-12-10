@@ -1,16 +1,16 @@
 <% content_for :title, "Beranda" %>
-<h1 class="font-serif text-2xl font-bold">Beranda</h1>
+<h1 class="font-display text-2xl font-bold">Beranda</h1>
 
 <div class="mt-4 grid gap-3 sm:grid-cols-3">
-  <%= link_to admin_orders_path(filter: "to_verify"), class: "card block hover:ring-caramel" do %>
+  <%= link_to admin_orders_path(filter: "to_verify"), class: "card block hover:ring-berry" do %>
     <p class="text-sm text-cocoa/70">Perlu tindakan</p>
     <p class="mt-1 text-lg font-semibold">Bukti transfer perlu dicek: <%= @to_verify %></p>
   <% end %>
-  <%= link_to admin_orders_path(filter: "unpaid"), class: "card block hover:ring-caramel" do %>
+  <%= link_to admin_orders_path(filter: "unpaid"), class: "card block hover:ring-berry" do %>
     <p class="text-sm text-cocoa/70">Belum dibayar (pesanan aktif)</p>
     <p class="mt-1 text-lg font-semibold"><%= rupiah(@owed) %></p>
   <% end %>
-  <%= link_to admin_orders_path(status: "cancelled"), class: "card block hover:ring-caramel" do %>
+  <%= link_to admin_orders_path(status: "cancelled"), class: "card block hover:ring-berry" do %>
     <p class="text-sm text-cocoa/70">Refund belum dicatat</p>
     <p class="mt-1 text-lg font-semibold"><%= @refunds_owed %> pesanan</p>
   <% end %>

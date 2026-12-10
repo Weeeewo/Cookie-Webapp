@@ -7,6 +7,7 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <link rel="icon" href="/icon.png" type="image/png">
+    <%= render "layouts/fonts" %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
@@ -14,7 +15,7 @@
   <body class="min-h-screen bg-cream pb-24 text-cocoa antialiased print:bg-white print:pb-0">
     <header class="border-b border-cocoa/10 bg-white print:hidden">
       <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-        <%= link_to "Admin #{Setting.get("store_name")}", (current_admin ? admin_root_path : admin_login_path), class: "font-serif text-lg font-bold" %>
+        <%= link_to "Admin #{Setting.get("store_name")}", (current_admin ? admin_root_path : admin_login_path), class: "font-display text-lg font-bold" %>
         <% if current_admin %>
           <div class="flex items-center gap-3 text-sm">
             <span class="hidden sm:inline"><%= current_admin.full_name %> (<%= current_admin.owner? ? "pemilik" : "staf" %>)</span>

@@ -41,3 +41,4 @@
 # Plan execution scratch and doc tooling deps
 /.superpowers/
 node_modules/
+/.taste-skill/

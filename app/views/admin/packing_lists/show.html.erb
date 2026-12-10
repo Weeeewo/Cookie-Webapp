@@ -1,6 +1,6 @@
 <% content_for :title, "Packing" %>
 <div class="flex flex-wrap items-center justify-between gap-3">
-  <h1 class="font-serif text-2xl font-bold">Packing · <%= l(@date, format: :long) %></h1>
+  <h1 class="font-display text-2xl font-bold">Packing · <%= l(@date, format: :long) %></h1>
   <button type="button" class="btn-ghost print:hidden" onclick="window.print()">Cetak</button>
 </div>
 
@@ -20,7 +20,7 @@
           <input type="checkbox" name="order_ids[]" value="<%= row["order_id"] %>" id="order_<%= row["order_id"] %>" class="mt-1 size-6 print:hidden" aria-label="Pilih <%= row["order_number"] %>">
           <label for="order_<%= row["order_id"] %>" class="flex-1">
             <span class="font-semibold"><%= row["order_number"] %> · <%= row["customer_name"] %></span>
-            <span class="ml-2 rounded-full bg-dough px-2 text-xs"><%= t("order_status.#{row["status"]}") %></span>
+            <span class="ml-2 rounded-full bg-blush px-2 text-xs"><%= t("order_status.#{row["status"]}") %></span>
             <span class="block"><%= row["items"] %></span>
             <% if row["customer_note"].present? %><span class="block text-sm text-cocoa/70">Catatan: <%= row["customer_note"] %></span><% end %>
             <% if row["amount_owed"].to_i.positive? %><span class="block font-semibold text-red-700">Kurang bayar <%= rupiah(row["amount_owed"].to_i) %></span><% end %>

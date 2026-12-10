@@ -1,5 +1,5 @@
 <% content_for :title, "Checkout" %>
-<h1 class="font-serif text-3xl font-bold">Checkout</h1>
+<h1 class="font-display text-3xl font-bold">Checkout</h1>
 
 <div class="mt-6 grid gap-6 md:grid-cols-3">
   <%= form_with model: @checkout, url: checkout_path, scope: :checkout, class: "card space-y-5 md:col-span-2", data: { turbo_submits_with: "Memproses…" } do |f| %>
@@ -31,7 +31,7 @@
       <div class="mt-2 space-y-2">
         <% @checkout.available_dates.each do |date| %>
           <% open = orderable.include?(date) %>
-          <label class="flex min-h-11 items-center gap-3 rounded-xl border border-cocoa/15 px-3 <%= open ? "cursor-pointer has-[:checked]:border-caramel has-[:checked]:bg-dough/50" : "opacity-50" %>">
+          <label class="flex min-h-11 items-center gap-3 rounded-xl border border-cocoa/15 px-3 <%= open ? "cursor-pointer has-[:checked]:border-berry has-[:checked]:bg-blush/50" : "opacity-50" %>">
             <%= f.radio_button :fulfillment_date_id, date.id, disabled: !open, required: true %>
             <span class="flex-1"><%= l(date.fulfill_date, format: :long) %></span>
             <% unless open %><span class="text-sm font-semibold"><%= date.remaining_units.positive? ? "Tutup" : "Penuh" %></span><% end %>

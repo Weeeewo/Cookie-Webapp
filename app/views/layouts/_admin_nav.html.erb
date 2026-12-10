@@ -3,7 +3,7 @@
 <nav aria-label="Menu admin" class="fixed inset-x-0 bottom-0 border-t border-cocoa/10 bg-white print:hidden">
   <ul class="mx-auto flex max-w-5xl text-center text-xs font-medium">
     <% items.each do |label, path| %>
-      <li class="flex-1"><%= link_to label, path, class: "flex min-h-14 items-center justify-center #{current_page?(path) ? "bg-dough font-bold" : ""}", aria: { current: (current_page?(path) ? "page" : nil) } %></li>
+      <li class="flex-1"><%= link_to label, path, class: "flex min-h-14 items-center justify-center #{current_page?(path) ? "bg-blush font-bold" : ""}", aria: { current: (current_page?(path) ? "page" : nil) } %></li>
     <% end %>
   </ul>
 </nav>

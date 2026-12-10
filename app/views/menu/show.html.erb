@@ -1,11 +1,16 @@
 <% content_for :title, "Menu" %>
-<h1 class="font-serif text-3xl font-bold">Menu</h1>
+<header class="mx-auto max-w-2xl text-center">
+  <p class="eyebrow"><%= @shop.open_batch ? "Pre-order #{@shop.open_batch.name}" : "Pre-order sedang tutup" %></p>
+  <h1 class="display mt-4 text-5xl sm:text-7xl">Menu cookie</h1>
+  <% if @shop.open_batch %>
+    <p class="mt-5 text-lg text-cocoa/75">Pesan sebelum <%= l(@shop.open_batch.closes_at, format: :short) %>. Harga per kotak, dipanggang sesuai pesanan.</p>
+  <% else %>
+    <p class="mt-5 text-lg text-cocoa/75">Pre-order sedang tutup. <%= link_to "Lihat jadwal", root_path, class: "font-bold underline decoration-berry decoration-2 underline-offset-4" %>.</p>
+  <% end %>
+</header>
 <% if @shop.open_batch %>
-  <p class="mt-2 text-cocoa/80">Pre-order <%= @shop.open_batch.name %>. Pesan sebelum <%= l(@shop.open_batch.closes_at, format: :short) %>.</p>
-  <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="mt-14 grid grid-cols-1 justify-center gap-x-6 gap-y-12 sm:grid-cols-[repeat(auto-fit,minmax(15rem,16.5rem))]">
     <%= render partial: "shared/product_card", collection: @items, as: :item %>
   </div>
-  <% if @items.empty? %><p class="mt-6 text-cocoa/70">Menu sedang disiapkan.</p><% end %>
-<% else %>
-  <p class="mt-2 text-cocoa/80">Pre-order sedang tutup. <%= link_to "Lihat jadwal", root_path, class: "underline" %>.</p>
+  <% if @items.empty? %><p class="mt-10 text-center text-cocoa/70">Menu sedang disiapkan.</p><% end %>
 <% end %>

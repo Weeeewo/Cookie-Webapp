@@ -1,6 +1,6 @@
-<%= link_to cart_path, id: "cart_badge", class: "inline-flex min-h-11 items-center gap-2 rounded-full bg-cocoa px-4 text-cream" do %>
+<%= link_to cart_path, id: "cart_badge", class: "btn-primary px-5" do %>
   Order
   <% if cart_count.positive? %>
-    <span class="rounded-full bg-caramel px-2 text-xs font-bold" aria-label="<%= cart_count %> item di keranjang"><%= cart_count %></span>
+    <span class="grid min-w-5 place-items-center rounded-full bg-blush px-1.5 text-xs text-cocoa" aria-label="<%= cart_count %> item di keranjang"><%= cart_count %></span>
   <% end %>
 <% end %>

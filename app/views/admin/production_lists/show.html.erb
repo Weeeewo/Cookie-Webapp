@@ -1,6 +1,6 @@
 <% content_for :title, "Produksi" %>
 <div class="flex flex-wrap items-center justify-between gap-3">
-  <h1 class="font-serif text-2xl font-bold">Daftar produksi<%= " · #{@batch.name}" if @batch %></h1>
+  <h1 class="font-display text-2xl font-bold">Daftar produksi<%= " · #{@batch.name}" if @batch %></h1>
   <button type="button" class="btn-ghost print:hidden" onclick="window.print()">Cetak</button>
 </div>
 <p class="text-sm text-cocoa/70">Diperbarui <%= l(Time.current, format: :short) %>. Yang belum dibayar ditampilkan terpisah.</p>
