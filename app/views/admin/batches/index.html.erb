@@ -1,0 +1,15 @@
+<% content_for :title, "Batch" %>
+<%= render "admin/catalog_tabs" %>
+<div class="mt-4 flex items-center justify-between gap-3">
+  <h1 class="font-serif text-2xl font-bold">Batch</h1>
+  <%= link_to "+ Batch baru", new_admin_batch_path, class: "btn-primary" %>
+</div>
+<ul class="mt-4 space-y-2">
+  <% @batches.each do |batch| %>
+    <li><%= link_to admin_batch_path(batch), class: "card flex items-center justify-between gap-2" do %>
+      <div><p class="font-semibold"><%= batch.name %></p>
+        <p class="text-sm text-cocoa/70"><%= l(batch.opens_at, format: :short) %> – <%= l(batch.closes_at, format: :short) %></p></div>
+      <span class="rounded-full bg-dough px-3 py-1 text-sm"><%= t("batch_status.#{batch.status}") %></span>
+    <% end %></li>
+  <% end %>
+</ul>

@@ -28,6 +28,14 @@ Rails.application.routes.draw do
     end
     resource :production_list, only: :show
     resource :packing_list, only: [ :show, :update ]
-    resource :settings, only: :show
+    resources :products, except: :show
+    get "seasonal", to: "seasonal#show", as: :seasonal
+    post "seasonal", to: "seasonal#create"
+    resources :batches, except: :destroy do
+      member { post :lifecycle }
+      resources :fulfillment_dates, only: [ :create, :update, :destroy ]
+      resources :batch_products, only: [ :create, :update, :destroy ]
+    end
+    resource :settings, only: [ :show, :update ]
   end
 end

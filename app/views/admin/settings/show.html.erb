@@ -1,1 +1,33 @@
-<h1 class="text-2xl font-bold">Pengaturan</h1>
+<% content_for :title, "Pengaturan" %>
+<% accounts = Array(Setting.get("bank_accounts")) %>
+<h1 class="font-serif text-2xl font-bold">Pengaturan</h1>
+<%= form_with scope: :settings, url: admin_settings_path, method: :patch, class: "card mt-4 space-y-4" do |f| %>
+  <div><%= f.label :store_name, "Nama toko", class: "label" %><%= f.text_field :store_name, value: Setting.get("store_name"), class: "field", required: true %></div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div><%= f.label :store_whatsapp, "WhatsApp toko", class: "label" %><%= f.telephone_field :store_whatsapp, value: Setting.get("store_whatsapp"), class: "field", placeholder: "0812-3456-7890" %></div>
+    <div><%= f.label :instagram_url, "Link Instagram", class: "label" %><%= f.url_field :instagram_url, value: Setting.get("instagram_url"), class: "field" %></div>
+  </div>
+  <div><%= f.label :pickup_location, "Lokasi pengambilan", class: "label" %><%= f.text_field :pickup_location, value: Setting.get("pickup_location"), class: "field" %></div>
+  <div><%= f.label :pickup_instructions, "Petunjuk pengambilan", class: "label" %><%= f.text_area :pickup_instructions, value: Setting.get("pickup_instructions"), rows: 2, class: "field py-2" %></div>
+
+  <fieldset>
+    <legend class="label">Rekening bank (maks. 3)</legend>
+    <% 3.times do |i| %>
+      <% account = accounts[i] || {} %>
+      <div class="mt-2 grid gap-2 sm:grid-cols-3">
+        <%= text_field_tag "settings[bank_accounts][][bank]", account["bank"], class: "field", placeholder: "Bank", aria: { label: "Bank #{i + 1}" } %>
+        <%= text_field_tag "settings[bank_accounts][][account_number]", account["account_number"], class: "field", placeholder: "Nomor rekening", inputmode: "numeric", aria: { label: "Nomor rekening #{i + 1}" } %>
+        <%= text_field_tag "settings[bank_accounts][][account_name]", account["account_name"], class: "field", placeholder: "Atas nama", aria: { label: "Atas nama #{i + 1}" } %>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div><%= f.label :payment_window_hours, "Batas waktu bayar (jam)", class: "label" %><%= f.number_field :payment_window_hours, value: Setting.get("payment_window_hours"), min: 1, max: 168, class: "field" %></div>
+    <div><%= f.label :no_show_hold_days, "Simpan pesanan tak diambil (hari)", class: "label" %><%= f.number_field :no_show_hold_days, value: Setting.get("no_show_hold_days"), min: 0, max: 30, class: "field" %></div>
+  </div>
+  <label class="inline-flex min-h-11 items-center gap-2">
+    <%= f.check_box :auto_confirm_paid_orders, checked: Setting.get("auto_confirm_paid_orders") %> Konfirmasi otomatis setelah pembayaran disetujui
+  </label>
+  <%= f.submit "Simpan pengaturan", class: "btn-primary" %>
+<% end %>

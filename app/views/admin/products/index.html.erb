@@ -1,0 +1,18 @@
+<% content_for :title, "Menu" %>
+<%= render "admin/catalog_tabs" %>
+<div class="mt-4 flex items-center justify-between gap-3">
+  <h1 class="font-serif text-2xl font-bold">Produk</h1>
+  <%= link_to "+ Produk baru", new_admin_product_path, class: "btn-primary" %>
+</div>
+<ul class="mt-4 space-y-2">
+  <% @products.each do |product| %>
+    <li class="card flex items-center gap-3">
+      <div class="w-14 shrink-0"><%= product_photo(product, size: 112) %></div>
+      <div class="min-w-0 flex-1">
+        <p class="font-semibold"><%= product.name %><%= " · musiman" if product.is_seasonal %></p>
+        <p class="text-sm text-cocoa/70"><%= rupiah(product.price.to_i) %> · <%= product.units_per_item %> pcs · <%= t("product_status.#{product.status}") %></p>
+      </div>
+      <%= link_to "Ubah", edit_admin_product_path(product), class: "btn-ghost" %>
+    </li>
+  <% end %>
+</ul>

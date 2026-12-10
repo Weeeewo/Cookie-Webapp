@@ -98,3 +98,16 @@ id:
     pending_review: Menunggu verifikasi
     approved: Disetujui
     rejected: Ditolak
+  batch_status:
+    draft: Draf
+    scheduled: Terjadwal
+    open: Dibuka
+    closed: Ditutup
+    in_production: Produksi
+    fulfilling: Pengambilan
+    archived: Diarsipkan
+    cancelled: Dibatalkan
+  product_status:
+    draft: Draf
+    active: Aktif
+    archived: Diarsipkan

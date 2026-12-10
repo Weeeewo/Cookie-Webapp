@@ -1,0 +1,81 @@
+<% content_for :title, @batch.name %>
+<% actions = {
+     "draft" => [ [ "publish", "Publikasikan", "btn-primary" ] ],
+     "scheduled" => [ [ "open_now", "Buka sekarang", "btn-primary" ] ],
+     "open" => [ [ "close", "Tutup pemesanan", "btn-primary" ] ],
+     "closed" => [ [ "start_production", "Mulai produksi", "btn-primary" ], [ "open_now", "Buka lagi", "btn-ghost" ], [ "archive", "Arsipkan", "btn-ghost" ] ],
+     "in_production" => [ [ "start_fulfilling", "Mulai pengambilan", "btn-primary" ], [ "archive", "Arsipkan", "btn-ghost" ] ],
+     "fulfilling" => [ [ "archive", "Arsipkan", "btn-primary" ] ]
+   }.fetch(@batch.status, []) %>
+<%= render "admin/catalog_tabs" %>
+<div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="font-serif text-2xl font-bold"><%= @batch.name %></h1>
+  <span class="rounded-full bg-dough px-3 py-1 text-sm font-semibold"><%= t("batch_status.#{@batch.status}") %></span>
+</div>
+
+<div class="mt-3 flex flex-wrap gap-2">
+  <% actions.each do |event, label, klass| %>
+    <%= button_to label, lifecycle_admin_batch_path(@batch), params: { event: event }, class: klass %>
+  <% end %>
+  <% unless @batch.archived? || @batch.cancelled? %>
+    <%= button_to "Batalkan batch", lifecycle_admin_batch_path(@batch), params: { event: "cancel_batch" }, class: "btn-danger",
+          form: { data: { turbo_confirm: "Batalkan #{@batch.name}? Semua pesanannya dibatalkan; yang sudah bayar perlu direfund." } } %>
+  <% end %>
+</div>
+
+<%= form_with model: @batch, url: admin_batch_path(@batch), scope: :preorder_batch, class: "card mt-4 space-y-4" do |f| %>
+  <%= render "admin/errors", record: @batch %>
+  <%= render "fields", f: f %>
+  <%= f.submit "Simpan batch", class: "btn-ghost" %>
+<% end %>
+
+<section class="mt-6">
+  <h2 class="text-lg font-semibold">Tanggal pengambilan</h2>
+  <ul class="mt-2 space-y-2">
+    <% @batch.fulfillment_dates.each do |date| %>
+      <li class="card">
+        <p class="font-semibold"><%= l(date.fulfill_date, format: :long) %> <span class="text-sm font-normal text-cocoa/70">· terjual <%= date.sold_units %>, ditahan <%= date.reserved_units %>, sisa <%= date.remaining_units %></span></p>
+        <%= form_with model: date, url: admin_batch_fulfillment_date_path(@batch, date), method: :patch, class: "mt-2 flex flex-wrap items-end gap-2" do |f| %>
+          <div><%= f.label :capacity_units, "Kapasitas (pcs)", class: "label" %><%= f.number_field :capacity_units, class: "field w-32", min: 1 %></div>
+          <div><%= f.label :order_cutoff_at, "Batas pesan (opsional)", class: "label" %><%= f.datetime_local_field :order_cutoff_at, class: "field" %></div>
+          <div class="flex-1"><%= f.label :pickup_note, "Catatan pengambilan", class: "label" %><%= f.text_field :pickup_note, class: "field" %></div>
+          <label class="inline-flex min-h-11 items-center gap-2"><%= f.check_box :is_active %> Aktif</label>
+          <%= f.submit "Simpan", class: "btn-ghost" %>
+        <% end %>
+        <%= button_to "Hapus tanggal", admin_batch_fulfillment_date_path(@batch, date), method: :delete, class: "mt-2 text-sm underline" %>
+      </li>
+    <% end %>
+  </ul>
+  <%= form_with model: FulfillmentDate.new, url: admin_batch_fulfillment_dates_path(@batch), class: "card mt-2 flex flex-wrap items-end gap-2" do |f| %>
+    <div><%= f.label :fulfill_date, "Tanggal baru", class: "label" %><%= f.date_field :fulfill_date, class: "field", required: true %></div>
+    <div><%= f.label :capacity_units, "Kapasitas (pcs)", class: "label" %><%= f.number_field :capacity_units, class: "field w-32", min: 1, required: true %></div>
+    <%= f.submit "Tambah tanggal", class: "btn-primary" %>
+  <% end %>
+</section>
+
+<section class="mt-6">
+  <h2 class="text-lg font-semibold">Menu batch ini</h2>
+  <ul class="mt-2 space-y-2">
+    <% @batch.batch_products.includes(product_variant: :product).order(:sort_order, :created_at).each do |item| %>
+      <li class="card">
+        <p class="font-semibold"><%= item.name %> <span class="text-sm font-normal text-cocoa/70">· harga dasar <%= rupiah(item.product_variant.price) %> · dipesan <%= item.reserved_qty + item.sold_qty %></span></p>
+        <%= form_with model: item, url: admin_batch_batch_product_path(@batch, item), method: :patch, class: "mt-2 flex flex-wrap items-end gap-2" do |f| %>
+          <div><%= f.label :price_override, "Harga khusus", class: "label" %><%= f.number_field :price_override, class: "field w-36", min: 0, placeholder: item.product_variant.price %></div>
+          <div><%= f.label :quota_qty, "Kuota (opsional)", class: "label" %><%= f.number_field :quota_qty, class: "field w-28", min: 1 %></div>
+          <label class="inline-flex min-h-11 items-center gap-2"><%= f.check_box :is_available %> Tersedia</label>
+          <%= f.submit "Simpan", class: "btn-ghost" %>
+        <% end %>
+        <%= button_to "Hapus dari batch", admin_batch_batch_product_path(@batch, item), method: :delete, class: "mt-2 text-sm underline" %>
+      </li>
+    <% end %>
+  </ul>
+  <% available = @products.reject { |p| @batch.batch_products.joins(:product_variant).exists?(product_variants: { product_id: p.id }) } %>
+  <% if available.any? %>
+    <%= form_with url: admin_batch_batch_products_path(@batch), class: "card mt-2 flex flex-wrap items-end gap-2" do |f| %>
+      <div><%= label_tag :product_id, "Tambah produk", class: "label" %><%= select_tag :product_id, options_from_collection_for_select(available, :id, :name), class: "field" %></div>
+      <div><%= label_tag :price_override, "Harga khusus (opsional)", class: "label" %><%= number_field_tag :price_override, nil, class: "field w-36", min: 0 %></div>
+      <div><%= label_tag :quota_qty, "Kuota (opsional)", class: "label" %><%= number_field_tag :quota_qty, nil, class: "field w-28", min: 1 %></div>
+      <%= f.submit "Tambah ke menu", class: "btn-primary" %>
+    <% end %>
+  <% end %>
+</section>

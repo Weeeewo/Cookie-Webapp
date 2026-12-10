@@ -1,0 +1,5 @@
+<nav aria-label="Katalog" class="flex gap-1 overflow-x-auto text-sm font-medium">
+  <% [ [ "Produk", admin_products_path ], [ "Rasa musiman", admin_seasonal_path ], [ "Batch", admin_batches_path ] ].each do |label, path| %>
+    <%= link_to label, path, class: "inline-flex min-h-11 items-center rounded-full px-4 #{request.path.start_with?(path) ? "bg-cocoa text-cream" : "bg-white"}" %>
+  <% end %>
+</nav>

@@ -1,5 +1,5 @@
 <% items = [ [ "Beranda", admin_root_path ], [ "Pesanan", admin_orders_path ], [ "Produksi", admin_production_list_path ], [ "Packing", admin_packing_list_path ] ] %>
-<% items << [ "Pengaturan", admin_settings_path ] if current_admin.owner? %>
+<% items += [ [ "Menu", admin_products_path ], [ "Pengaturan", admin_settings_path ] ] if current_admin.owner? %>
 <nav aria-label="Menu admin" class="fixed inset-x-0 bottom-0 border-t border-cocoa/10 bg-white print:hidden">
   <ul class="mx-auto flex max-w-5xl text-center text-xs font-medium">
     <% items.each do |label, path| %>

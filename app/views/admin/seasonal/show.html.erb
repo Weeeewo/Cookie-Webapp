@@ -1,0 +1,43 @@
+<% content_for :title, "Rasa musiman" %>
+<%= render "admin/catalog_tabs" %>
+<h1 class="mt-4 font-serif text-2xl font-bold">Rasa musiman</h1>
+<nav class="mt-2 flex gap-3 text-sm underline"><a href="#upcoming">Akan datang</a><a href="#current">Sekarang</a><a href="#all">Semua rasa musiman</a></nav>
+
+<section id="upcoming" class="mt-6">
+  <h2 class="text-lg font-semibold">Akan datang</h2>
+  <ul class="mt-2 space-y-2">
+    <% @upcoming.each do |item| %>
+      <li class="card flex justify-between gap-2"><span><%= item.name %></span><%= link_to "#{item.batch.name} · dibuka #{l(item.batch.opens_at, format: :short)}", admin_batch_path(item.batch), class: "text-sm underline" %></li>
+    <% end %>
+  </ul>
+  <% if @upcoming.empty? %><p class="text-sm text-cocoa/70">Belum ada.</p><% end %>
+</section>
+
+<section id="current" class="mt-6">
+  <h2 class="text-lg font-semibold">Sekarang</h2>
+  <ul class="mt-2 space-y-2">
+    <% @current.each do |item| %>
+      <li class="card flex justify-between gap-2"><span><%= item.name %></span><%= link_to item.batch.name, admin_batch_path(item.batch), class: "text-sm underline" %></li>
+    <% end %>
+  </ul>
+  <% if @current.empty? %><p class="text-sm text-cocoa/70">Tidak ada rasa musiman di batch yang sedang dibuka.</p><% end %>
+</section>
+
+<section id="all" class="mt-6">
+  <h2 class="text-lg font-semibold">Semua rasa musiman</h2>
+  <ul class="mt-2 space-y-2">
+    <% @all.each do |product| %>
+      <li class="card flex flex-wrap items-center gap-3">
+        <span class="flex-1"><%= product.name %> <span class="text-sm text-cocoa/70">· <%= t("product_status.#{product.status}") %></span></span>
+        <% if @target_batches.any? %>
+          <%= form_with url: admin_seasonal_path, class: "flex items-center gap-2" do |f| %>
+            <%= hidden_field_tag :product_id, product.id %>
+            <%= select_tag :batch_id, options_from_collection_for_select(@target_batches, :id, :name), class: "field mt-0", aria: { label: "Batch untuk #{product.name}" } %>
+            <%= f.submit "Tambahkan ke batch", class: "btn-ghost" %>
+          <% end %>
+        <% end %>
+        <%= link_to "Ubah", edit_admin_product_path(product), class: "text-sm underline" %>
+      </li>
+    <% end %>
+  </ul>
+</section>
