@@ -62,6 +62,7 @@ If a test run says migrations are pending right after `db:create`, run `bin/rail
 Before production, decide on hosting and set it up. The app ships with a Dockerfile (Ruby 3.3.14, libvips for photo resizing) and Kamal config.
 
 - **Environment variables:** `RAILS_MASTER_KEY`, `DATABASE_URL` or `JSWEETS_DATABASE_PASSWORD`, `APP_HOST` (used for links in emails), `MAIL_FROM`, `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`.
+- **Background jobs:** emails go out through Solid Queue. Run the worker (`bin/jobs`), or set `SOLID_QUEUE_IN_PUMA=true` to run it inside the web server. Without it, no emails are sent. `bin/rails db:prepare` also creates the queue, cache and cable databases.
 - **Housekeeping:** unpaid orders expire, and batches open and close, at the start of each web request. On a quiet site, also run `bin/rails runner "Housekeeping.run"` every minute (cron or a Solid Queue recurring job), so deadlines are enforced even when nobody visits.
 - **Backups:** take a daily `pg_dump` of the production database. Receipts and product photos live in Active Storage (`storage/` by default), so back that up too or switch to S3-compatible storage.
 - **Settings:** fill in the bank accounts, WhatsApp number and pickup location at `/admin/settings` before publishing the first batch. Publishing refuses to proceed without a pickup location.

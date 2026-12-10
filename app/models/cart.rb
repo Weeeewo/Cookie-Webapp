@@ -13,7 +13,11 @@ class Cart < ApplicationRecord
   end
 
   def add(batch_product, qty = 1)
-    update!(batch: batch_product.batch) if batch_id.nil?
+    if batch_id != batch_product.batch_id
+      # A cart left over from an earlier batch: drop its old items and follow the new batch.
+      cart_items.destroy_all
+      update!(batch: batch_product.batch)
+    end
     item = cart_items.find_or_initialize_by(batch_product: batch_product)
     item.update!(quantity: (item.quantity.to_i + qty).clamp(1, MAX_QUANTITY))
   end

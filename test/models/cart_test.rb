@@ -39,4 +39,17 @@ class CartTest < ActiveSupport::TestCase
     preorder_batches(:open_batch).update!(status: "closed")
     assert_includes @cart.reload.problems, "Pemesanan untuk batch ini sudah ditutup."
   end
+
+  test "a cart from an earlier batch moves to the new batch when an item is added" do
+    @cart.add(@item)
+    preorder_batches(:open_batch).update!(status: "closed")
+    xmas = preorder_batches(:xmas_batch)
+    xmas.update!(status: "open", opens_at: 1.minute.ago)
+    xmas.fulfillment_dates.create!(fulfill_date: 20.days.from_now, capacity_units: 144)
+    @cart.add(batch_products(:gingerbread_box))
+    @cart.reload
+    assert_equal xmas, @cart.batch
+    assert_equal [ "Gingerbread" ], @cart.lines.map { _1[:item].batch_product.name }
+    assert_empty @cart.problems
+  end
 end
