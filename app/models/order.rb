@@ -23,6 +23,7 @@ class Order < ApplicationRecord
   def mark_quota_sold! = call_quota_function("mark_order_quota_sold")
   def release_quota! = call_quota_function("release_order_quota")
 
+  def current_payment = payments.order(:created_at).last
   def units = order_items.sum { |item| item.quantity * item.units_per_item }
   def amount_owed = total_amount - amount_paid
 

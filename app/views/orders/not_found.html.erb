@@ -1,0 +1,8 @@
+<% content_for :title, "Pesanan tidak ditemukan" %>
+<div class="card mx-auto max-w-lg text-center">
+  <h1 class="font-serif text-2xl font-bold">Pesanan tidak ditemukan</h1>
+  <p class="mt-2 text-cocoa/80">Periksa lagi tautan pesananmu. Kalau masih bingung, tanya kami saja.</p>
+  <% if (wa = whatsapp_link(Setting.get("store_whatsapp"), "Halo, saya tidak bisa membuka halaman pesanan saya.")) %>
+    <%= link_to "Chat via WhatsApp", wa, class: "btn-primary mt-4", target: "_blank", rel: "noopener" %>
+  <% end %>
+</div>

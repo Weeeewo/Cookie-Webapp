@@ -65,6 +65,12 @@ id:
       too_long: terlalu panjang (maksimal %{count} karakter)
       too_short: terlalu pendek (minimal %{count} karakter)
   activerecord:
+    attributes:
+      payment_proof:
+        file: Bukti transfer
+        sender_bank: Bank pengirim
+        sender_account_name: Nama pemilik rekening
+        transfer_amount: Jumlah transfer
     errors:
       messages:
         record_invalid: "Validasi gagal: %{errors}"
@@ -78,3 +84,17 @@ id:
         phone: Nomor WhatsApp
         email: Email
         customer_note: Catatan
+  order_status:
+    pending_payment: Menunggu pembayaran
+    paid: Dibayar
+    confirmed: Dikonfirmasi
+    in_production: Sedang dipanggang
+    ready: Siap diambil
+    out_for_delivery: Dalam pengiriman
+    completed: Selesai
+    cancelled: Dibatalkan
+    refunded: Dana dikembalikan
+  proof_status:
+    pending_review: Menunggu verifikasi
+    approved: Disetujui
+    rejected: Ditolak

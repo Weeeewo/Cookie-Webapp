@@ -7,5 +7,7 @@ Rails.application.routes.draw do
   resource :cart, only: :show, path: "order"
   resources :cart_items, only: [ :create, :update, :destroy ]
   resource :checkout, only: [ :new, :create ]
-  resources :orders, only: :show, param: :token
+  resources :orders, only: :show, param: :token do
+    resource :payment_proof, only: :create
+  end
 end

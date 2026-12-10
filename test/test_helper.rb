@@ -23,5 +23,24 @@ module ActiveSupport
         } ]
       }.merge(attrs))
     end
+
+    # What checkout leaves behind: units reserved, a pending bank-transfer payment, the first history row.
+    def placed_order(boxes: 2, **attrs)
+      order = create_order(boxes: boxes, **attrs)
+      order.reserve_quota!
+      order.payments.create!(provider: "manual", method: "bank_transfer", amount: order.total_amount, status: "pending", expires_at: order.payment_due_at)
+      order.status_history.create!(to_status: "pending_payment", actor_type: "customer")
+      order
+    end
+
+    def upload(name, type = "image/jpeg") = Rack::Test::UploadedFile.new(file_fixture(name), type)
+
+    def big_jpeg
+      file = Tempfile.new([ "big", ".jpg" ])
+      file.binmode
+      file.write(file_fixture("receipt.jpg").binread + ("\0" * 6.megabytes))
+      file.rewind
+      Rack::Test::UploadedFile.new(file.path, "image/jpeg")
+    end
   end
 end
