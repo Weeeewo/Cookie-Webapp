@@ -20,6 +20,7 @@ class Setting < ApplicationRecord
   end
 
   def self.set(key, value, admin:)
+    return where(key: key.to_s).delete_all if value.nil? # value is NOT NULL; no row means "use the default"
     row = find_or_initialize_by(key: key.to_s)
     row.update!(value: value, updater: admin)
   end

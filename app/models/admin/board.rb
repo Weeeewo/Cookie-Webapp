@@ -11,13 +11,15 @@ module Admin::Board
   end
 
   def self.production_rows(batch, date = nil)
-    sql = +"SELECT * FROM v_production_list WHERE batch_id = $1"
-    binds = [ batch.id ]
-    if date
-      sql << " AND fulfill_date = $2"
-      binds << date
+    conn = ActiveRecord::Base.connection
+    rows = if date
+      conn.select_all("SELECT * FROM v_production_list WHERE batch_id = $1 AND fulfill_date = $2 ORDER BY fulfill_date, product_name",
+                      "Production list", [ batch.id, date ])
+    else
+      conn.select_all("SELECT * FROM v_production_list WHERE batch_id = $1 ORDER BY fulfill_date, product_name",
+                      "Production list", [ batch.id ])
     end
-    ActiveRecord::Base.connection.select_all("#{sql} ORDER BY fulfill_date, product_name", "Production list", binds).to_a
+    rows.to_a
   end
 
   def self.packing_rows(date)

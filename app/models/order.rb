@@ -20,9 +20,9 @@ class Order < ApplicationRecord
   validates :customer_name, presence: true
   validate { errors.add(:base, "Isi nomor WhatsApp atau email") if customer_phone.blank? && customer_email.blank? }
 
-  def reserve_quota! = call_quota_function("reserve_order_quota")
-  def mark_quota_sold! = call_quota_function("mark_order_quota_sold")
-  def release_quota! = call_quota_function("release_order_quota")
+  def reserve_quota! = call_quota_function("SELECT reserve_order_quota($1)")
+  def mark_quota_sold! = call_quota_function("SELECT mark_order_quota_sold($1)")
+  def release_quota! = call_quota_function("SELECT release_order_quota($1)")
 
   def transition_to!(to, actor:, admin: nil, note: nil)
     to = to.to_s
@@ -61,9 +61,9 @@ class Order < ApplicationRecord
 
   private
     # The SQL functions lock rows and RAISE on overselling; a savepoint keeps the outer transaction usable.
-    def call_quota_function(name)
+    def call_quota_function(sql)
       self.class.transaction(requires_new: true) do
-        self.class.connection.exec_query("SELECT #{name}($1)", "SQL", [ id ])
+        self.class.connection.exec_query(sql, "Quota", [ id ])
       end
       reload
     rescue ActiveRecord::StatementInvalid => e

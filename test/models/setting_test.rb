@@ -13,4 +13,9 @@ class SettingTest < ActiveSupport::TestCase
     assert_equal accounts, Setting.get("bank_accounts")
     assert_equal "J's Sweets", Setting.get("store_name")
   end
+  test "setting a blank value clears it back to the default" do
+    Setting.set("store_whatsapp", "+6281211112222", admin: nil)
+    Setting.set("store_whatsapp", nil, admin: nil)
+    assert_nil Setting.get("store_whatsapp")
+  end
 end

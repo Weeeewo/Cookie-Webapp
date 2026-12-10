@@ -6,6 +6,7 @@ Product, data and flow specs for a single-owner pre-order shop (home bakery). **
 1. [source/pitch-summary.md](source/pitch-summary.md): problems, solution, features, and what's unclear
 2. [prd/PRD.md](prd/PRD.md): requirements, scope by release, NFRs, risks
 3. [prd/open-questions.md](prd/open-questions.md): answer Q1–Q8 before building
+4. [../README.md](../README.md): the Rails app, with setup, running it, tests and go-live notes
 
 ## Source
 | File | Contents |

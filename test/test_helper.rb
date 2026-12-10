@@ -33,7 +33,7 @@ module ActiveSupport
       order
     end
 
-# A paid, confirmed order (receipt approved by the owner).
+    # A paid, confirmed order (receipt approved by the owner).
     def paid_order(**attrs)
       order = placed_order(**attrs)
       order.current_payment.submit_proof!(file: upload("receipt.jpg")).approve!(admin_users(:owner))
