@@ -51,3 +51,9 @@ module ActiveSupport
     end
   end
 end
+
+class ActionDispatch::IntegrationTest
+  def sign_in_as(admin, password: "rahasia-123")
+    post admin_login_path, params: { email: admin.email, password: password }
+  end
+end

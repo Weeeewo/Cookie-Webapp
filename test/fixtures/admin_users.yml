@@ -1,8 +1,17 @@
+<% digest = BCrypt::Password.create("rahasia-123", cost: BCrypt::Engine::MIN_COST) %>
 owner:
   email: owner@jsweets.test
   full_name: Julie
   role: owner
+  password_digest: <%= digest %>
 staff:
   email: staff@jsweets.test
   full_name: Rina
   role: staff
+  password_digest: <%= digest %>
+inactive:
+  email: old@jsweets.test
+  full_name: Dewi
+  role: staff
+  is_active: false
+  password_digest: <%= digest %>
