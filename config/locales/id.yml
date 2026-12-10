@@ -1,0 +1,70 @@
+id:
+  date:
+    abbr_day_names: [Min, Sen, Sel, Rab, Kam, Jum, Sab]
+    day_names: [Minggu, Senin, Selasa, Rabu, Kamis, Jumat, Sabtu]
+    abbr_month_names: [~, Jan, Feb, Mar, Apr, Mei, Jun, Jul, Agu, Sep, Okt, Nov, Des]
+    month_names: [~, Januari, Februari, Maret, April, Mei, Juni, Juli, Agustus, September, Oktober, November, Desember]
+    order: [:day, :month, :year]
+    formats:
+      default: "%d-%m-%Y"
+      short: "%a, %-d %b"
+      long: "%A, %-d %B %Y"
+  time:
+    am: am
+    pm: pm
+    formats:
+      default: "%a, %-d %b %Y %H.%M WIB"
+      short: "%a, %-d %b %H.%M WIB"
+      long: "%A, %-d %B %Y %H.%M WIB"
+      time: "%H.%M"
+  number:
+    format:
+      delimiter: "."
+      separator: ","
+      precision: 0
+    currency:
+      format:
+        unit: "Rp "
+        format: "%u%n"
+        delimiter: "."
+        separator: ","
+        precision: 0
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " dan "
+      last_word_connector: ", dan "
+  helpers:
+    select:
+      prompt: Silakan pilih
+    submit:
+      create: Simpan
+      update: Simpan
+      submit: Kirim
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      accepted: harus diterima
+      blank: tidak boleh kosong
+      confirmation: tidak cocok dengan %{attribute}
+      empty: tidak boleh kosong
+      equal_to: harus sama dengan %{count}
+      greater_than: harus lebih dari %{count}
+      greater_than_or_equal_to: harus lebih dari atau sama dengan %{count}
+      inclusion: tidak ada dalam daftar
+      invalid: tidak valid
+      less_than: harus kurang dari %{count}
+      less_than_or_equal_to: harus kurang dari atau sama dengan %{count}
+      not_a_number: bukan angka
+      not_an_integer: harus bilangan bulat
+      required: harus ada
+      taken: sudah dipakai
+      too_long: terlalu panjang (maksimal %{count} karakter)
+      too_short: terlalu pendek (minimal %{count} karakter)
+  activerecord:
+    errors:
+      messages:
+        record_invalid: "Validasi gagal: %{errors}"
+        restrict_dependent_destroy:
+          has_one: Tidak bisa dihapus karena masih ada %{record} terkait
+          has_many: Tidak bisa dihapus karena masih ada %{record} terkait

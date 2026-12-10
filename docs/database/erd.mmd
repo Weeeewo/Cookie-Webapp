@@ -47,20 +47,6 @@ erDiagram
     timestamptz updated_at
     timestamptz deleted_at
   }
-  product_images {
-    uuid id PK
-    uuid product_id FK
-    text storage_key
-    text url
-    varchar alt_text
-    varchar alt_text_en
-    int width
-    int height
-    boolean is_primary
-    int sort_order
-    timestamptz created_at
-    timestamptz updated_at
-  }
   preorder_batches {
     uuid id PK
     varchar name
@@ -298,9 +284,6 @@ erDiagram
   payment_proofs {
     uuid id PK
     uuid payment_id FK
-    text storage_key
-    varchar mime_type
-    int file_size_bytes
     varchar sender_bank
     varchar sender_account_name
     bigint transfer_amount
@@ -394,14 +377,20 @@ erDiagram
     varchar email UK
     varchar full_name
     admin_role role
-    text password_hash
+    text password_digest
     boolean is_active
-    int failed_login_count
-    timestamptz locked_until
     timestamptz last_login_at
     timestamptz created_at
     timestamptz updated_at
     timestamptz deleted_at
+  }
+  sessions {
+    uuid id PK
+    uuid admin_user_id FK
+    varchar ip_address
+    text user_agent
+    timestamptz created_at
+    timestamptz updated_at
   }
   audit_logs {
     uuid id PK
@@ -465,10 +454,10 @@ erDiagram
   customers ||--o{ reviews : "customer_id"
   orders |o--o{ notifications : "order_id"
   customers |o--o{ notifications : "customer_id"
+  admin_users ||--o{ sessions : "admin_user_id"
   admin_users |o--o{ audit_logs : "admin_user_id"
   admin_users |o--o{ settings : "updated_by"
   products ||--o{ product_variants : "product_id"
-  products ||--o{ product_images : "product_id"
   preorder_batches ||--o{ fulfillment_dates : "batch_id"
   fulfillment_dates ||--o{ fulfillment_slots : "fulfillment_date_id"
   preorder_batches ||--o{ batch_products : "batch_id"

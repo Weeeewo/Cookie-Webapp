@@ -30,7 +30,7 @@
 
 ## Tables by domain
 
-- **catalog**: [categories](#categories), [products](#products), [product_variants](#product_variants), [product_images](#product_images)
+- **catalog**: [categories](#categories), [products](#products), [product_variants](#product_variants)
 - **batches_and_capacity**: [preorder_batches](#preorder_batches), [fulfillment_dates](#fulfillment_dates), [batch_products](#batch_products), [waitlist_entries](#waitlist_entries)
 - **customers_group**: [customers](#customers), [addresses](#addresses)
 - **fulfillment**: [fulfillment_slots](#fulfillment_slots), [delivery_zones](#delivery_zones)
@@ -38,7 +38,7 @@
 - **payments_group**: [payments](#payments), [payment_events](#payment_events), [payment_proofs](#payment_proofs), [refunds](#refunds)
 - **promotions**: [promo_codes](#promo_codes), [promo_redemptions](#promo_redemptions)
 - **engagement**: [reviews](#reviews), [notifications](#notifications)
-- **admin**: [admin_users](#admin_users), [audit_logs](#audit_logs), [settings](#settings)
+- **admin**: [admin_users](#admin_users), [sessions](#sessions), [audit_logs](#audit_logs), [settings](#settings)
 
 ## Domain: catalog
 
@@ -106,27 +106,6 @@ MVP (one default variant per product; admin UI hides variants). P1: several vari
 | deleted_at | timestamptz | yes |  |  |  |
 
 - Index `ix_product_variants_product`: (product_id)
-
-### product_images
-
-MVP. The pitch asks for a photo per item.
-
-| Column | Type | Null | Default | Key | Description |
-|---|---|---|---|---|---|
-| id | uuid | no | `gen_random_uuid()` | PK |  |
-| product_id | uuid | no |  | FK → products.id |  |
-| storage_key | text | no |  |  | Object key in file storage |
-| url | text | no |  |  | Public CDN URL |
-| alt_text | varchar(200) | yes |  |  |  |
-| alt_text_en | varchar(200) | yes |  |  |  |
-| width | int | yes |  |  |  |
-| height | int | yes |  |  |  |
-| is_primary | boolean | no | false |  |  |
-| sort_order | int | no | 0 |  |  |
-| created_at | timestamptz | no | `now()` |  |  |
-| updated_at | timestamptz | no | `now()` |  |  |
-
-- Index `ix_product_images_product`: (product_id, sort_order)
 
 ## Domain: batches_and_capacity
 
@@ -502,15 +481,12 @@ MVP. Suggested addition: raw webhook log; the unique key makes retried webhooks 
 
 ### payment_proofs
 
-P1. Transfer receipt uploaded by the customer for manual bank transfer.
+MVP (owner decision Q1). Transfer receipt uploaded by the customer for manual bank transfer. Rails adaptation: the file is an Active Storage attachment (blob holds key, content type, size).
 
 | Column | Type | Null | Default | Key | Description |
 |---|---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |  |
 | payment_id | uuid | no |  | FK → payments.id |  |
-| storage_key | text | no |  |  | Private bucket; served via short-lived signed URL |
-| mime_type | varchar(50) | no |  |  |  |
-| file_size_bytes | int | no |  |  | check: `file_size_bytes > 0 AND file_size_bytes <= 5242880` |
 | sender_bank | varchar(60) | yes |  |  |  |
 | sender_account_name | varchar(120) | yes |  |  |  |
 | transfer_amount | bigint | yes |  |  | check: `transfer_amount > 0` |
@@ -650,7 +626,7 @@ MVP (email). P1: WhatsApp API. Outbox: rows are written in the same transaction 
 
 ### admin_users
 
-MVP (the owner). P1: staff. P2: courier.
+MVP (the owner). P1: staff. P2: courier. Rails adaptation: login throttling uses Rails rate_limit, not lockout columns.
 
 | Column | Type | Null | Default | Key | Description |
 |---|---|---|---|---|---|
@@ -658,16 +634,29 @@ MVP (the owner). P1: staff. P2: courier.
 | email | varchar(254) | no |  | UNIQUE | Stored lower-case |
 | full_name | varchar(120) | no |  |  |  |
 | role | admin_role | no | staff |  |  |
-| password_hash | text | yes |  |  | argon2id; null if an external auth provider is used |
+| password_digest | text | yes |  |  | Rails adaptation: bcrypt via has_secure_password |
 | is_active | boolean | no | true |  |  |
-| failed_login_count | int | no | 0 |  |  |
-| locked_until | timestamptz | yes |  |  |  |
 | last_login_at | timestamptz | yes |  |  |  |
 | created_at | timestamptz | no | `now()` |  |  |
 | updated_at | timestamptz | no | `now()` |  |  |
 | deleted_at | timestamptz | yes |  |  |  |
 
 - Check `chk_admin_email_lower`: `email = lower(email)`
+
+### sessions
+
+MVP. Rails adaptation: admin login sessions from the Rails authentication generator.
+
+| Column | Type | Null | Default | Key | Description |
+|---|---|---|---|---|---|
+| id | uuid | no | `gen_random_uuid()` | PK |  |
+| admin_user_id | uuid | no |  | FK → admin_users.id |  |
+| ip_address | varchar | yes |  |  |  |
+| user_agent | text | yes |  |  |  |
+| created_at | timestamptz | no | `now()` |  |  |
+| updated_at | timestamptz | no | `now()` |  |  |
+
+- Index `ix_sessions_admin_user`: (admin_user_id)
 
 ### audit_logs
 

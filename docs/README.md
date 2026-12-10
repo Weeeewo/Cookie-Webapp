@@ -48,7 +48,7 @@ Product, data and flow specs for a single-owner pre-order shop (home bakery). **
 ## Regenerate and verify (after editing schema.dbml)
 ```sh
 cd docs/database
-(npx @dbml/cli dbml2sql schema.dbml --postgres; cat schema-behavior.sql) > schema.sql
+(npx -p @dbml/cli dbml2sql schema.dbml --postgres; cat schema-behavior.sql) > schema.sql
 cd tools && npm i --no-save @dbml/core && node dbml-to-mermaid.mjs && node dbml-to-dictionary.mjs
 cd ../tests && npm i --no-save @electric-sql/pglite && node schema-selfcheck.mjs
 ```

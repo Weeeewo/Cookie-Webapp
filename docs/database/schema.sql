@@ -1,6 +1,6 @@
 -- GENERATED FILE. Do not edit by hand.
 -- Part 1 = dbml2sql output of schema.dbml; Part 2 = schema-behavior.sql.
--- Rebuild: (npx @dbml/cli dbml2sql schema.dbml --postgres; cat schema-behavior.sql) > schema.sql
+-- Rebuild: (npx -p @dbml/cli dbml2sql schema.dbml --postgres; cat schema-behavior.sql) > schema.sql
 
 CREATE TYPE "product_status" AS ENUM (
   'draft',
@@ -199,21 +199,6 @@ CREATE TABLE "product_variants" (
   "created_at" timestamptz NOT NULL DEFAULT (now()),
   "updated_at" timestamptz NOT NULL DEFAULT (now()),
   "deleted_at" timestamptz
-);
-
-CREATE TABLE "product_images" (
-  "id" uuid PRIMARY KEY DEFAULT (gen_random_uuid()),
-  "product_id" uuid NOT NULL,
-  "storage_key" text NOT NULL,
-  "url" text NOT NULL,
-  "alt_text" varchar(200),
-  "alt_text_en" varchar(200),
-  "width" int,
-  "height" int,
-  "is_primary" boolean NOT NULL DEFAULT false,
-  "sort_order" int NOT NULL DEFAULT 0,
-  "created_at" timestamptz NOT NULL DEFAULT (now()),
-  "updated_at" timestamptz NOT NULL DEFAULT (now())
 );
 
 CREATE TABLE "preorder_batches" (
@@ -484,9 +469,6 @@ CREATE TABLE "payment_events" (
 CREATE TABLE "payment_proofs" (
   "id" uuid PRIMARY KEY DEFAULT (gen_random_uuid()),
   "payment_id" uuid NOT NULL,
-  "storage_key" text NOT NULL,
-  "mime_type" varchar(50) NOT NULL,
-  "file_size_bytes" int NOT NULL CHECK (file_size_bytes > 0 AND file_size_bytes <= 5242880),
   "sender_bank" varchar(60),
   "sender_account_name" varchar(120),
   "transfer_amount" bigint CHECK (transfer_amount > 0),
@@ -590,15 +572,22 @@ CREATE TABLE "admin_users" (
   "email" varchar(254) UNIQUE NOT NULL,
   "full_name" varchar(120) NOT NULL,
   "role" admin_role NOT NULL DEFAULT 'staff',
-  "password_hash" text,
+  "password_digest" text,
   "is_active" boolean NOT NULL DEFAULT true,
-  "failed_login_count" int NOT NULL DEFAULT 0,
-  "locked_until" timestamptz,
   "last_login_at" timestamptz,
   "created_at" timestamptz NOT NULL DEFAULT (now()),
   "updated_at" timestamptz NOT NULL DEFAULT (now()),
   "deleted_at" timestamptz,
   CONSTRAINT "chk_admin_email_lower" CHECK (email = lower(email))
+);
+
+CREATE TABLE "sessions" (
+  "id" uuid PRIMARY KEY DEFAULT (gen_random_uuid()),
+  "admin_user_id" uuid NOT NULL,
+  "ip_address" varchar,
+  "user_agent" text,
+  "created_at" timestamptz NOT NULL DEFAULT (now()),
+  "updated_at" timestamptz NOT NULL DEFAULT (now())
 );
 
 CREATE TABLE "audit_logs" (
@@ -630,8 +619,6 @@ CREATE INDEX "ix_products_status_seasonal" ON "products" ("status", "is_seasonal
 CREATE INDEX "ix_products_category" ON "products" ("category_id");
 
 CREATE INDEX "ix_product_variants_product" ON "product_variants" ("product_id");
-
-CREATE INDEX "ix_product_images_product" ON "product_images" ("product_id", "sort_order");
 
 CREATE INDEX "ix_batches_open" ON "preorder_batches" ("status", "opens_at", "closes_at");
 
@@ -695,6 +682,8 @@ CREATE INDEX "ix_notifications_queue" ON "notifications" ("status", "send_after"
 
 CREATE INDEX "ix_notifications_order" ON "notifications" ("order_id");
 
+CREATE INDEX "ix_sessions_admin_user" ON "sessions" ("admin_user_id");
+
 CREATE INDEX "ix_audit_entity" ON "audit_logs" ("entity_type", "entity_id");
 
 CREATE INDEX "ix_audit_created" ON "audit_logs" ("created_at");
@@ -718,12 +707,6 @@ COMMENT ON COLUMN "product_variants"."name" IS 'e.g. "Box of 6", "Box of 12", "J
 COMMENT ON COLUMN "product_variants"."price" IS 'IDR, whole rupiah';
 
 COMMENT ON COLUMN "product_variants"."units_per_item" IS 'Production units (pieces) one item uses; box of 12 = 12. Drives the per-date cap.';
-
-COMMENT ON TABLE "product_images" IS 'MVP. The pitch asks for a photo per item.';
-
-COMMENT ON COLUMN "product_images"."storage_key" IS 'Object key in file storage';
-
-COMMENT ON COLUMN "product_images"."url" IS 'Public CDN URL';
 
 COMMENT ON TABLE "preorder_batches" IS 'MVP. A pre-order period with its own menu (batch_products) and pickup dates (fulfillment_dates).';
 
@@ -859,9 +842,7 @@ COMMENT ON TABLE "payment_events" IS 'MVP. Suggested addition: raw webhook log; 
 
 COMMENT ON COLUMN "payment_events"."provider_event_id" IS 'Webhook id from the gateway';
 
-COMMENT ON TABLE "payment_proofs" IS 'P1. Transfer receipt uploaded by the customer for manual bank transfer.';
-
-COMMENT ON COLUMN "payment_proofs"."storage_key" IS 'Private bucket; served via short-lived signed URL';
+COMMENT ON TABLE "payment_proofs" IS 'MVP (owner decision Q1). Transfer receipt uploaded by the customer for manual bank transfer. Rails adaptation: the file is an Active Storage attachment (blob holds key, content type, size).';
 
 COMMENT ON TABLE "refunds" IS 'MVP as a manual record (pitch: "refunds handled manually by the owner"). P2: gateway refund API.';
 
@@ -893,11 +874,13 @@ COMMENT ON COLUMN "notifications"."recipient" IS 'Email address or E.164 phone';
 
 COMMENT ON COLUMN "notifications"."dedupe_key" IS 'e.g. <order_id>:order_ready:email; stops double sends';
 
-COMMENT ON TABLE "admin_users" IS 'MVP (the owner). P1: staff. P2: courier.';
+COMMENT ON TABLE "admin_users" IS 'MVP (the owner). P1: staff. P2: courier. Rails adaptation: login throttling uses Rails rate_limit, not lockout columns.';
 
 COMMENT ON COLUMN "admin_users"."email" IS 'Stored lower-case';
 
-COMMENT ON COLUMN "admin_users"."password_hash" IS 'argon2id; null if an external auth provider is used';
+COMMENT ON COLUMN "admin_users"."password_digest" IS 'Rails adaptation: bcrypt via has_secure_password';
+
+COMMENT ON TABLE "sessions" IS 'MVP. Rails adaptation: admin login sessions from the Rails authentication generator.';
 
 COMMENT ON TABLE "audit_logs" IS 'MVP. Append-only record of admin and system actions.';
 
@@ -985,13 +968,13 @@ ALTER TABLE "notifications" ADD FOREIGN KEY ("order_id") REFERENCES "orders" ("i
 
 ALTER TABLE "notifications" ADD FOREIGN KEY ("customer_id") REFERENCES "customers" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
+ALTER TABLE "sessions" ADD FOREIGN KEY ("admin_user_id") REFERENCES "admin_users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
 ALTER TABLE "audit_logs" ADD FOREIGN KEY ("admin_user_id") REFERENCES "admin_users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "settings" ADD FOREIGN KEY ("updated_by") REFERENCES "admin_users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "product_variants" ADD FOREIGN KEY ("product_id") REFERENCES "products" ("id") ON DELETE RESTRICT DEFERRABLE INITIALLY IMMEDIATE;
-
-ALTER TABLE "product_images" ADD FOREIGN KEY ("product_id") REFERENCES "products" ("id") ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "fulfillment_dates" ADD FOREIGN KEY ("batch_id") REFERENCES "preorder_batches" ("id") ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE;
 
@@ -1004,7 +987,6 @@ ALTER TABLE "cart_items" ADD FOREIGN KEY ("cart_id") REFERENCES "carts" ("id") O
 ALTER TABLE "order_items" ADD FOREIGN KEY ("order_id") REFERENCES "orders" ("id") ON DELETE RESTRICT DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "order_status_history" ADD FOREIGN KEY ("order_id") REFERENCES "orders" ("id") ON DELETE RESTRICT DEFERRABLE INITIALLY IMMEDIATE;
-
 
 -- ════════════════════════════════════════════════════════════════════
 -- PART 2: behaviour that DBML cannot express.

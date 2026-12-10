@@ -129,3 +129,10 @@ Every instant is `timestamptz`, stored in UTC and shown in `Asia/Jakarta` (WIB).
 | Notification worker | `ix_notifications_queue (status, send_after)` |
 
 Foreign keys used in joins have their own index (PostgreSQL doesn't add one automatically).
+
+## D17. Rails adaptation (MVP build)
+The app is Ruby on Rails 8.1, so four things follow Rails conventions:
+- `admin_users.password_hash` became `password_digest` (bcrypt via `has_secure_password`). `failed_login_count` and `locked_until` are gone because login throttling uses Rails `rate_limit`.
+- A `sessions` table holds admin logins (from the Rails authentication generator).
+- `product_images` is gone. Each product has one photo, stored as an Active Storage attachment.
+- `payment_proofs` lost `storage_key`, `mime_type` and `file_size_bytes`. The receipt is an Active Storage attachment, and its blob records the key, content type and size. The app checks the type (from the file's bytes) and the 5 MB limit.
