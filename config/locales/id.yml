@@ -71,3 +71,10 @@ id:
         restrict_dependent_destroy:
           has_one: Tidak bisa dihapus karena masih ada %{record} terkait
           has_many: Tidak bisa dihapus karena masih ada %{record} terkait
+  activemodel:
+    attributes:
+      checkout:
+        name: Nama
+        phone: Nomor WhatsApp
+        email: Email
+        customer_note: Catatan
