@@ -1,0 +1,5 @@
+choc_chip_box:
+  product: choc_chip
+  name: Standard
+  price: 120000
+  units_per_item: 12

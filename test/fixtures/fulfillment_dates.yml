@@ -1,0 +1,4 @@
+saturday:
+  batch: open_batch
+  fulfill_date: <%= 5.days.from_now.to_date %>
+  capacity_units: 144
