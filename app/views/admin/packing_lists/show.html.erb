@@ -1,0 +1,36 @@
+<% content_for :title, "Packing" %>
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="font-serif text-2xl font-bold">Packing · <%= l(@date, format: :long) %></h1>
+  <button type="button" class="btn-ghost print:hidden" onclick="window.print()">Cetak</button>
+</div>
+
+<%= form_with url: admin_packing_list_path, method: :get, class: "mt-4 flex items-end gap-2 print:hidden" do |f| %>
+  <div><%= f.label :date, "Tanggal", class: "label" %><%= f.date_field :date, value: @date, class: "field" %></div>
+  <%= f.submit "Tampilkan", class: "btn-primary" %>
+<% end %>
+
+<% if @rows.empty? %>
+  <p class="mt-6 text-cocoa/70">Tidak ada pesanan untuk tanggal ini.</p>
+<% else %>
+  <%= form_with url: admin_packing_list_path, method: :patch, class: "mt-4" do |f| %>
+    <%= hidden_field_tag :date, @date %>
+    <ul class="space-y-2">
+      <% @rows.each do |row| %>
+        <li class="card flex gap-3">
+          <input type="checkbox" name="order_ids[]" value="<%= row["order_id"] %>" id="order_<%= row["order_id"] %>" class="mt-1 size-6 print:hidden" aria-label="Pilih <%= row["order_number"] %>">
+          <label for="order_<%= row["order_id"] %>" class="flex-1">
+            <span class="font-semibold"><%= row["order_number"] %> · <%= row["customer_name"] %></span>
+            <span class="ml-2 rounded-full bg-dough px-2 text-xs"><%= t("order_status.#{row["status"]}") %></span>
+            <span class="block"><%= row["items"] %></span>
+            <% if row["customer_note"].present? %><span class="block text-sm text-cocoa/70">Catatan: <%= row["customer_note"] %></span><% end %>
+            <% if row["amount_owed"].to_i.positive? %><span class="block font-semibold text-red-700">Kurang bayar <%= rupiah(row["amount_owed"].to_i) %></span><% end %>
+          </label>
+        </li>
+      <% end %>
+    </ul>
+    <div class="sticky bottom-16 mt-4 flex gap-2 bg-cream py-2 print:hidden">
+      <%= button_tag "Tandai siap", name: "to", value: "ready", class: "btn-primary flex-1" %>
+      <%= button_tag "Sudah diambil", name: "to", value: "completed", class: "btn-ghost flex-1" %>
+    </div>
+  <% end %>
+<% end %>

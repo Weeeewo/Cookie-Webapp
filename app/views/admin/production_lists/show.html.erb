@@ -1,0 +1,33 @@
+<% content_for :title, "Produksi" %>
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="font-serif text-2xl font-bold">Daftar produksi<%= " · #{@batch.name}" if @batch %></h1>
+  <button type="button" class="btn-ghost print:hidden" onclick="window.print()">Cetak</button>
+</div>
+<p class="text-sm text-cocoa/70">Diperbarui <%= l(Time.current, format: :short) %>. Yang belum dibayar ditampilkan terpisah.</p>
+
+<%= form_with url: admin_production_list_path, method: :get, class: "mt-4 flex flex-wrap items-end gap-2 print:hidden" do |f| %>
+  <div><%= f.label :batch_id, "Batch", class: "label" %><%= f.select :batch_id, @batches.map { [ _1.name, _1.id ] }, { selected: @batch&.id }, class: "field" %></div>
+  <div><%= f.label :date, "Tanggal", class: "label" %><%= f.date_field :date, value: @date, class: "field" %></div>
+  <%= f.submit "Tampilkan", class: "btn-primary" %>
+<% end %>
+
+<% if @rows.empty? %>
+  <p class="mt-6 text-cocoa/70">Belum ada pesanan untuk dipanggang.</p>
+<% else %>
+  <% @rows.group_by { _1["fulfill_date"] }.each do |date, rows| %>
+    <h2 class="mt-6 text-lg font-semibold"><%= l(date.to_date, format: :long) %></h2>
+    <table class="mt-2 w-full rounded-2xl bg-white text-left text-sm">
+      <thead><tr class="border-b border-cocoa/10"><th class="p-3">Item</th><th class="p-3 text-right">Dipanggang</th><th class="p-3 text-right">Pcs</th><th class="p-3 text-right">Belum bayar</th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr class="border-b border-cocoa/5">
+            <td class="p-3"><%= row["product_name"] %><%= " (#{row["variant_name"]})" unless row["variant_name"] == "Standard" %></td>
+            <td class="p-3 text-right text-lg font-bold" data-qty-to-bake><%= row["qty_to_bake"].to_i %></td>
+            <td class="p-3 text-right"><%= row["units_to_bake"].to_i %></td>
+            <td class="p-3 text-right text-cocoa/70"><%= row["qty_awaiting_payment"].to_i %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+<% end %>

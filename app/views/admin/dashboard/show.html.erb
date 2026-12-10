@@ -1,1 +1,48 @@
-<h1 class="text-2xl font-bold">Beranda</h1>
+<% content_for :title, "Beranda" %>
+<h1 class="font-serif text-2xl font-bold">Beranda</h1>
+
+<div class="mt-4 grid gap-3 sm:grid-cols-3">
+  <%= link_to admin_orders_path(filter: "to_verify"), class: "card block hover:ring-caramel" do %>
+    <p class="text-sm text-cocoa/70">Perlu tindakan</p>
+    <p class="mt-1 text-lg font-semibold">Bukti transfer perlu dicek: <%= @to_verify %></p>
+  <% end %>
+  <%= link_to admin_orders_path(filter: "unpaid"), class: "card block hover:ring-caramel" do %>
+    <p class="text-sm text-cocoa/70">Belum dibayar (pesanan aktif)</p>
+    <p class="mt-1 text-lg font-semibold"><%= rupiah(@owed) %></p>
+  <% end %>
+  <%= link_to admin_orders_path(status: "cancelled"), class: "card block hover:ring-caramel" do %>
+    <p class="text-sm text-cocoa/70">Refund belum dicatat</p>
+    <p class="mt-1 text-lg font-semibold"><%= @refunds_owed %> pesanan</p>
+  <% end %>
+</div>
+
+<section class="mt-8">
+  <h2 class="text-lg font-semibold"><%= @batch ? "Batch: #{@batch.name}" : "Belum ada batch aktif" %></h2>
+  <% if @batch %>
+    <p class="text-sm text-cocoa/70">Status <%= @batch.status %> · ditutup <%= l(@batch.closes_at, format: :short) %></p>
+    <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <% @dates.each do |date| %>
+        <%= link_to admin_orders_path(fulfillment_date_id: date.id), class: "card block" do %>
+          <p class="font-semibold"><%= l(date.fulfill_date, format: :long) %></p>
+          <p class="mt-1 text-sm">Terjual <%= date.sold_units %>/<%= date.capacity_units %> · ditahan <%= date.reserved_units %></p>
+          <p class="text-sm font-semibold <%= date.remaining_units.zero? ? "text-red-700" : "" %>">Sisa <%= date.remaining_units %></p>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
+
+<section class="mt-8">
+  <h2 class="text-lg font-semibold">Pengambilan hari ini</h2>
+  <% if @todays_pickups.any? %>
+    <ul class="mt-3 divide-y divide-cocoa/10 rounded-2xl bg-white">
+      <% @todays_pickups.each do |order| %>
+        <li><%= link_to admin_order_path(order), class: "flex min-h-11 items-center justify-between gap-2 px-4 py-2" do %>
+          <span><%= order.order_number %> · <%= order.customer_name %></span><span class="text-sm"><%= t("order_status.#{order.status}") %></span>
+        <% end %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-2 text-sm text-cocoa/70">Tidak ada pengambilan hari ini.</p>
+  <% end %>
+</section>

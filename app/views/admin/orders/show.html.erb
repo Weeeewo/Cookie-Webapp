@@ -1,0 +1,124 @@
+<% content_for :title, @order.order_number %>
+<% next_steps = { "paid" => [ "confirmed", "Konfirmasi" ], "confirmed" => [ "in_production", "Mulai produksi" ],
+                  "in_production" => [ "ready", "Tandai siap" ], "ready" => [ "completed", "Sudah diambil" ] } %>
+<% refundable = @order.amount_paid - @order.amount_refunded %>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="font-serif text-2xl font-bold"><%= @order.order_number %> · <%= @order.customer_name %></h1>
+  <span class="rounded-full bg-dough px-3 py-1 text-sm font-semibold"><%= t("order_status.#{@order.status}") %></span>
+</div>
+<% if @order.cancelled? && refundable.positive? %>
+  <p class="mt-2 rounded-xl bg-red-50 px-4 py-2 text-sm font-semibold text-red-900 ring-1 ring-red-200">Refund owed: <%= rupiah(refundable) %></p>
+<% end %>
+
+<div class="mt-4 grid gap-4 md:grid-cols-3">
+  <div class="space-y-4 md:col-span-2">
+    <section class="card">
+      <h2 class="font-semibold">Item</h2>
+      <ul class="mt-2 space-y-1">
+        <% @order.order_items.each do |item| %>
+          <li class="flex justify-between"><span><%= item.quantity %> × <%= item.product_name %></span><span><%= rupiah(item.line_total) %></span></li>
+        <% end %>
+      </ul>
+      <dl class="mt-3 grid grid-cols-2 gap-1 border-t border-cocoa/10 pt-3 text-sm">
+        <dt>Total</dt><dd class="text-right font-semibold"><%= rupiah(@order.total_amount) %></dd>
+        <dt>Dibayar</dt><dd class="text-right"><%= rupiah(@order.amount_paid) %></dd>
+        <dt>Direfund</dt><dd class="text-right"><%= rupiah(@order.amount_refunded) %></dd>
+        <dt>Kurang</dt><dd class="text-right <%= @order.amount_owed.positive? ? "font-semibold text-red-700" : "" %>"><%= rupiah(@order.amount_owed) %></dd>
+      </dl>
+      <p class="mt-3 text-sm">Ambil: <%= l(@order.fulfillment_date.fulfill_date, format: :long) %></p>
+      <% if @order.customer_note.present? %><p class="mt-1 text-sm">Catatan pelanggan: <%= @order.customer_note %></p><% end %>
+    </section>
+
+    <section class="card">
+      <h2 class="font-semibold">Pembayaran</h2>
+      <% @order.payments.each do |payment| %>
+        <p class="mt-2 text-sm">Transfer bank <%= rupiah(payment.amount) %> · <%= payment.status %>
+          <% if payment.pending? && @order.pending_payment? %>· batas <%= l(@order.payment_due_at, format: :short) %><% end %></p>
+        <% payment.payment_proofs.each do |proof| %>
+          <div class="mt-3 rounded-xl border border-cocoa/10 p-3">
+            <p class="text-sm font-semibold"><%= t("proof_status.#{proof.status}") %> · diunggah <%= l(proof.created_at, format: :short) %></p>
+            <p class="text-sm text-cocoa/80"><%= [ proof.sender_bank, proof.sender_account_name, (rupiah(proof.transfer_amount) if proof.transfer_amount) ].compact.join(" · ") %></p>
+            <% if proof.file.attached? %>
+              <% if proof.file.image? %>
+                <%= link_to image_tag(file_admin_payment_proof_path(proof), alt: "Bukti transfer #{@order.order_number}", class: "mt-2 max-h-80 rounded-lg"), file_admin_payment_proof_path(proof), target: "_blank" %>
+              <% else %>
+                <%= link_to "Buka bukti transfer (PDF)", file_admin_payment_proof_path(proof), class: "mt-2 inline-block underline", target: "_blank" %>
+              <% end %>
+            <% end %>
+            <% if proof.rejected? %><p class="mt-1 text-sm">Alasan: <%= proof.rejection_reason %></p><% end %>
+            <% if proof.pending_review? %>
+              <div class="mt-3 flex flex-wrap items-end gap-2">
+                <%= button_to "Setujui", approve_admin_payment_proof_path(proof), class: "btn-primary", form: { data: { turbo_confirm: "Uang #{rupiah(payment.amount)} sudah masuk ke rekening?" } } %>
+                <%= form_with url: reject_admin_payment_proof_path(proof), class: "flex flex-1 flex-wrap items-end gap-2" do |f| %>
+                  <div class="flex-1"><%= f.label :reason, "Alasan tolak", class: "label" %><%= f.text_field :reason, class: "field", required: true %></div>
+                  <%= f.submit "Tolak", class: "btn-ghost" %>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    </section>
+
+    <% if (step = next_steps[@order.status]) %>
+      <%= button_to step[1], admin_order_transitions_path(@order), params: { to: step[0] }, class: "btn-primary w-full" %>
+    <% end %>
+
+    <% if OrderTransition.allowed?(@order.status, :cancelled) %>
+      <details class="card">
+        <summary class="cursor-pointer font-semibold">Batalkan pesanan</summary>
+        <%= form_with url: admin_order_transitions_path(@order), class: "mt-3 space-y-3" do |f| %>
+          <%= hidden_field_tag :to, "cancelled" %>
+          <div><%= f.label :reason, "Alasan", class: "label" %>
+            <%= f.text_field :reason, class: "field", required: OrderTransition::REASON_REQUIRED_FROM.include?(@order.status) %></div>
+          <%= f.submit "Batalkan pesanan", class: "btn-danger", data: { turbo_confirm: "Batalkan #{@order.order_number}?" } %>
+        <% end %>
+      </details>
+    <% end %>
+
+    <% if current_admin.owner? && refundable.positive? && (@order.cancelled? || @order.completed?) %>
+      <section class="card">
+        <h2 class="font-semibold">Catat refund</h2>
+        <p class="text-sm text-cocoa/70">Kirim uangnya dulu, lalu catat di sini.</p>
+        <%= form_with scope: :refund, url: admin_order_refunds_path(@order), class: "mt-3 grid gap-3 sm:grid-cols-2" do |f| %>
+          <div><%= f.label :amount, "Jumlah (Rp)", class: "label" %><%= f.number_field :amount, value: refundable, min: 1, max: refundable, class: "field", required: true %></div>
+          <div><%= f.label :method, "Cara", class: "label" %><%= f.select :method, [ [ "Transfer bank", "bank_transfer" ], [ "Tunai", "cash" ], [ "Lainnya", "other" ] ], {}, class: "field" %></div>
+          <div><%= f.label :reason, "Alasan", class: "label" %><%= f.text_field :reason, value: @order.cancel_reason, class: "field", required: true %></div>
+          <div><%= f.label :reference, "No. referensi transfer", class: "label" %><%= f.text_field :reference, class: "field", maxlength: 100 %></div>
+          <%= f.submit "Catat refund", class: "btn-primary sm:col-span-2" %>
+        <% end %>
+      </section>
+    <% end %>
+  </div>
+
+  <aside class="space-y-4">
+    <section class="card text-sm">
+      <h2 class="font-semibold">Pelanggan</h2>
+      <p class="mt-1"><%= @order.customer_name %></p>
+      <% if @order.customer_phone %><p><%= @order.customer_phone %></p><% end %>
+      <% if @order.customer_email %><p><%= @order.customer_email %></p><% end %>
+      <% if (wa = whatsapp_link(@order.customer_phone, "Halo #{@order.customer_name}, ini #{Setting.get("store_name")} tentang pesanan #{@order.order_number}.")) %>
+        <%= link_to "Chat WhatsApp", wa, class: "btn-ghost mt-2 w-full", target: "_blank", rel: "noopener" %>
+      <% end %>
+    </section>
+
+    <section class="card">
+      <%= form_with model: @order, url: admin_order_path(@order), method: :patch do |f| %>
+        <%= f.label :admin_note, "Catatan admin", class: "label" %>
+        <%= f.text_area :admin_note, rows: 3, class: "field py-2" %>
+        <%= f.submit "Simpan catatan", class: "btn-ghost mt-2 w-full" %>
+      <% end %>
+    </section>
+
+    <section class="card text-sm">
+      <h2 class="font-semibold">Riwayat</h2>
+      <ol class="mt-2 space-y-2">
+        <% @order.status_history.each do |entry| %>
+          <li><span class="font-medium"><%= t("order_status.#{entry.to_status}") %></span> · <%= l(entry.created_at, format: :short) %>
+            <% if entry.note.present? %><br><span class="text-cocoa/70"><%= entry.note %></span><% end %></li>
+        <% end %>
+      </ol>
+    </section>
+  </aside>
+</div>

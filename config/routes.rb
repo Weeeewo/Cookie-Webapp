@@ -15,7 +15,19 @@ Rails.application.routes.draw do
     get "login", to: "sessions#new", as: :login
     post "login", to: "sessions#create"
     delete "logout", to: "sessions#destroy", as: :logout
-    resources :orders, only: :index
+    resources :orders, only: [ :index, :show, :update ] do
+      resources :transitions, only: :create, controller: "order_transitions"
+      resources :refunds, only: :create
+    end
+    resources :payment_proofs, only: [] do
+      member do
+        post :approve
+        post :reject
+        get :file
+      end
+    end
+    resource :production_list, only: :show
+    resource :packing_list, only: [ :show, :update ]
     resource :settings, only: :show
   end
 end
