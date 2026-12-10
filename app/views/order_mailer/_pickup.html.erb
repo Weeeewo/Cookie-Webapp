@@ -1,0 +1,3 @@
+<p><strong>Pengambilan:</strong> <%= l(@order.fulfillment_date.fulfill_date, format: :long) %><br>
+<%= Setting.get("pickup_location") %></p>
+<% if (instructions = Setting.get("pickup_instructions")).present? %><p><%= instructions %></p><% end %>

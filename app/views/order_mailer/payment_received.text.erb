@@ -1,0 +1,9 @@
+Halo <%= @order.customer_name %>,
+
+Pembayaran untuk pesanan <%= @order.order_number %> sudah kami terima. Cookie-mu masuk jadwal panggang.
+
+<%= render "items" %>
+
+<%= render "pickup" %>
+
+Lihat pesanan: <%= order_url(@order.public_token) %>

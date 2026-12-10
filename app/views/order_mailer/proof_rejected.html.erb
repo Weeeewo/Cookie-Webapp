@@ -1,0 +1,4 @@
+<% proof = @order.current_payment&.latest_proof %>
+<p>Halo <%= @order.customer_name %>,</p>
+<p>Bukti transfer untuk pesanan <strong><%= @order.order_number %></strong> belum bisa kami terima<%= ": #{proof.rejection_reason}" if proof&.rejection_reason.present? %>.</p>
+<p>Silakan unggah ulang sebelum <strong><%= l(@order.payment_due_at, format: :short) %></strong>:<br><%= link_to order_url(@order.public_token), order_url(@order.public_token) %></p>

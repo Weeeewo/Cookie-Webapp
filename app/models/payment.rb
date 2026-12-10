@@ -15,7 +15,7 @@ class Payment < ApplicationRecord
         proof.errors.add(:base, problem)
       elsif proof.save
         update!(status: "awaiting_verification")
-        Notification.enqueue(order, :proof_uploaded_owner)
+        Notification.enqueue(order, :proof_uploaded_owner, ref: proof.id)
       end
     end
     proof

@@ -1,0 +1,6 @@
+<table style="width:100%;border-collapse:collapse;margin:12px 0">
+  <% @order.order_items.each do |item| %>
+    <tr><td style="padding:4px 0"><%= item.quantity %> × <%= item.product_name %></td><td style="text-align:right"><%= rupiah(item.line_total) %></td></tr>
+  <% end %>
+  <tr><td style="padding-top:8px;border-top:1px solid #ddd"><strong>Total</strong></td><td style="padding-top:8px;border-top:1px solid #ddd;text-align:right"><strong><%= rupiah(@order.total_amount) %></strong></td></tr>
+</table>

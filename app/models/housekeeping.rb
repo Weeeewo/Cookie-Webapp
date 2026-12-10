@@ -5,6 +5,11 @@ module Housekeeping
     expired = ActiveRecord::Base.connection.select_value(
       ActiveRecord::Base.sanitize_sql([ "SELECT expire_unpaid_orders(?)", now ])
     ).to_i
+    if expired.positive?
+      # The SQL function stamps cancelled_at with `now`; the dedupe key stops repeat emails.
+      Order.cancelled.where(cancel_reason: "payment_timeout", cancelled_at: (now - 1.second)..(now + 1.second))
+           .find_each { Notification.enqueue(_1, :order_cancelled) }
+    end
     # Close before open so at most one batch is open at a time.
     closed = PreorderBatch.live.open.where(closes_at: ..now).update_all(status: "closed", updated_at: now)
     opened = 0

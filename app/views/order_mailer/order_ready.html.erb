@@ -1,0 +1,5 @@
+<p>Halo <%= @order.customer_name %>,</p>
+<p>Pesanan <strong><%= @order.order_number %></strong> sudah siap diambil!</p>
+<%= render "pickup" %>
+<% if @order.amount_owed.positive? %><p>Sisa pembayaran: <strong><%= rupiah(@order.amount_owed) %></strong></p><% end %>
+<p>Sebutkan nomor pesanan saat mengambil.</p>

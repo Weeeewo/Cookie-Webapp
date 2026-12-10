@@ -1,0 +1,5 @@
+<p>Halo <%= @order.customer_name %>,</p>
+<p>Pembayaran untuk pesanan <strong><%= @order.order_number %></strong> sudah kami terima. Cookie-mu masuk jadwal panggang.</p>
+<%= render "items" %>
+<%= render "pickup" %>
+<p><%= link_to "Lihat pesanan", order_url(@order.public_token) %></p>

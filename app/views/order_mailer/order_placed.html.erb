@@ -1,0 +1,12 @@
+<p>Halo <%= @order.customer_name %>,</p>
+<p>Terima kasih! Pesanan <strong><%= @order.order_number %></strong> sudah kami terima.</p>
+<%= render "items" %>
+<p>Transfer tepat <strong><%= rupiah(@order.amount_owed) %></strong> sebelum <strong><%= l(@order.payment_due_at, format: :short) %></strong> ke:</p>
+<ul>
+  <% Array(Setting.get("bank_accounts")).each do |account| %>
+    <li><%= account["bank"] %> <strong><%= account["account_number"] %></strong> a.n. <%= account["account_name"] %></li>
+  <% end %>
+</ul>
+<p>Lalu unggah bukti transfer di halaman pesananmu:<br><%= link_to order_url(@order.public_token), order_url(@order.public_token) %></p>
+<p>Kalau belum dibayar sampai batas waktu, pesanan dibatalkan otomatis.</p>
+<%= render "pickup" %>

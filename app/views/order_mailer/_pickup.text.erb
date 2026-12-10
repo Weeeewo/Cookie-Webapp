@@ -1,0 +1,3 @@
+Pengambilan: <%= l(@order.fulfillment_date.fulfill_date, format: :long) %>
+<%= Setting.get("pickup_location") %>
+<%= Setting.get("pickup_instructions") %>

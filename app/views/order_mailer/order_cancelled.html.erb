@@ -1,0 +1,5 @@
+<p>Halo <%= @order.customer_name %>,</p>
+<p>Pesanan <strong><%= @order.order_number %></strong> dibatalkan.
+<%= @order.cancel_reason == "payment_timeout" ? "Pembayaran tidak kami terima sebelum batas waktu." : @order.cancel_reason %></p>
+<% if @order.amount_paid.positive? %><p>Kami akan mengembalikan dana yang sudah kamu bayar dan mengabarimu.</p><% end %>
+<p><%= link_to "Lihat pesanan", order_url(@order.public_token) %></p>

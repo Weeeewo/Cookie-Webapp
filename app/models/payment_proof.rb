@@ -58,7 +58,7 @@ class PaymentProof < ApplicationRecord
       payment.lock!
       update!(status: "rejected", reviewer: admin, reviewed_at: now, rejection_reason: reason.to_s.strip)
       payment.update!(status: "pending")
-      Notification.enqueue(payment.order, :proof_rejected)
+      Notification.enqueue(payment.order, :proof_rejected, ref: id)
     end
     self
   end

@@ -1,0 +1,4 @@
+<% @order.order_items.each do |item| %>
+- <%= item.quantity %> x <%= item.product_name %>: <%= rupiah(item.line_total) %>
+<% end %>
+Total: <%= rupiah(@order.total_amount) %>
