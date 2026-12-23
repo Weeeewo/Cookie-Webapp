@@ -1,25 +1,22 @@
 # J's Sweets: pre-order shop
 
-Customers pre-order cookies for a pickup day and pay by bank transfer, then upload the receipt. The owner checks the receipt, sees what to bake, and hands orders over. Pickup days can't be overbooked: capacity is enforced inside PostgreSQL (`reserve_order_quota` and related functions).
+Customers pre-order cookies for a pickup day and pay by bank transfer, then upload the receipt. The owner checks the receipt, sees what to bake, and hands orders over. Pickup days can't be overbooked: `Order#reserve_quota!` takes the units in one locked step, and the database refuses to go over capacity.
 
 Product docs, the database design and the flowcharts are in [docs/](docs/README.md).
 
 ## Prerequisites (Windows)
 
 - Ruby 3.3 (`.ruby-version` pins **3.3.14**; 3.3.12 has a critical security fix pending, so upgrade).
-- PostgreSQL 16 running on `127.0.0.1:5432`.
-- **`psql` and `pg_dump` on your PATH.** Rails needs them to load and dump `db/structure.sql`. Add `C:\Program Files\PostgreSQL\16\bin` to PATH, or run this in each Git Bash session:
-  `export PATH="/c/Program Files/PostgreSQL/16/bin:$PATH"`
 - Google Chrome (only for the browser test).
 
 ## Setup
 
 ```sh
 bundle install
-bin/rails db:prepare        # creates jsweets_development / jsweets_test and loads the schema
+bin/rails db:prepare        # creates the SQLite database in storage/ and adds the demo data
 ```
 
-The database login defaults to user `postgres` with password `postgres` (the same as the owner's other apps). If yours is different, copy `.env.example` to `.env` and set `POSTGRES_USER` / `POSTGRES_PASSWORD`. `.env` is git-ignored.
+The database is SQLite, so there's no server to install: it's the file `storage/development.sqlite3` (git-ignored). To start over, stop the app and run `bin/rails db:reset`.
 
 ### Demo data
 
@@ -61,8 +58,9 @@ If a test run says migrations are pending right after `db:create`, run `bin/rail
 
 Before production, decide on hosting and set it up. The app ships with a Dockerfile (Ruby 3.3.14, libvips for photo resizing) and Kamal config.
 
-- **Environment variables:** `RAILS_MASTER_KEY`, `DATABASE_URL` or `JSWEETS_DATABASE_PASSWORD`, `APP_HOST` (used for links in emails), `MAIL_FROM`, `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`.
+- **Environment variables:** `RAILS_MASTER_KEY`, `APP_HOST` (used for links in emails), `MAIL_FROM`, `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`.
+- **Hosting:** the databases are files in `storage/`, so the host needs a persistent disk and the app must run on one server. Hosts that wipe the disk on each deploy would delete every order. The Kamal config already mounts `storage/` as a volume.
 - **Background jobs:** emails go out through Solid Queue. Run the worker (`bin/jobs`), or set `SOLID_QUEUE_IN_PUMA=true` to run it inside the web server. Without it, no emails are sent. `bin/rails db:prepare` also creates the queue, cache and cable databases.
 - **Housekeeping:** unpaid orders expire, and batches open and close, at the start of each web request. On a quiet site, also run `bin/rails runner "Housekeeping.run"` every minute (cron or a Solid Queue recurring job), so deadlines are enforced even when nobody visits.
-- **Backups:** take a daily `pg_dump` of the production database. Receipts and product photos live in Active Storage (`storage/` by default), so back that up too or switch to S3-compatible storage.
+- **Backups:** every day, run `sqlite3 storage/production.sqlite3 ".backup 'backup.sqlite3'"` and copy the result off the server. Don't copy the live file directly, because recent orders may still be in its `-wal` file. Receipts and product photos are also in `storage/`, so back those up too.
 - **Settings:** fill in the bank accounts, WhatsApp number and pickup location at `/admin/settings` before publishing the first batch. Publishing refuses to proceed without a pickup location.

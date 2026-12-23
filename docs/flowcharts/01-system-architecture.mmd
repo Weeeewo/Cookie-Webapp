@@ -14,7 +14,7 @@ flowchart LR
     JOBS["Scheduler (every minute)<br/>expire_unpaid_orders()<br/>send notification outbox"]
   end
 
-  DB[("PostgreSQL<br/>schema.sql")]
+  DB[("SQLite<br/>db/schema.rb")]
   FILES[("File storage<br/>product photos: public CDN<br/>payment proofs: private")]
   GW["Payment gateway<br/>Xendit or Midtrans<br/>QRIS, VA, e-wallet"]
   MAIL["Email provider"]

@@ -24,6 +24,8 @@ class AdminOrdersTest < ActionDispatch::IntegrationTest
     get admin_orders_path(q: "budi")
     assert_match other.order_number, response.body
     assert_no_match waiting.order_number, response.body
+    get admin_orders_path(q: "bud_")
+    assert_no_match other.order_number, response.body
   end
 
   test "approving a receipt from the order page confirms the order" do
@@ -82,6 +84,7 @@ class AdminOrdersTest < ActionDispatch::IntegrationTest
     get admin_packing_list_path(date: fulfillment_dates(:saturday).fulfill_date)
     assert_response :success
     assert_match order.order_number, response.body
+    assert_match "2 x Chocolate Chip", response.body
   end
 
   test "production list shows what to bake for the date" do

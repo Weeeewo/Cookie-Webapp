@@ -1,14 +1,14 @@
 require "test_helper"
 
+# The database itself must refuse bad data, even when code skips the models.
 class SchemaTest < ActiveSupport::TestCase
-  def select_value(sql) = ActiveRecord::Base.connection.select_value(sql)
-
-  test "core tables and functions exist" do
-    assert ActiveRecord::Base.connection.table_exists?(:orders)
-    assert_equal 1, select_value("select count(*) from pg_proc where proname = 'reserve_order_quota'")
+  test "a day can't be oversold" do
+    assert_raises(ActiveRecord::CheckViolation) { fulfillment_dates(:saturday).update_columns(sold_units: 145) }
   end
 
-  test "quota drift view is empty" do
-    assert_equal 0, select_value("select count(*) from v_quota_drift")
+  test "unknown statuses and duplicate order numbers are refused" do
+    order = create_order(boxes: 1)
+    assert_raises(ActiveRecord::CheckViolation) { Order.where(id: order.id).update_all("status = 'lost'") }
+    assert_raises(ActiveRecord::RecordNotUnique) { create_order(boxes: 1, order_number: order.order_number) }
   end
 end

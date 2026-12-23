@@ -3,7 +3,7 @@ class Admin::PackingListsController < Admin::BaseController
 
   def show
     @date = params[:date].presence&.to_date || Admin::Board.next_pickup_date
-    @rows = Admin::Board.packing_rows(@date)
+    @orders = Admin::Board.packing_orders(@date)
   end
 
   def update

@@ -10,21 +10,21 @@ module Admin::Board
                    .minimum(:fulfill_date) || Date.current
   end
 
+  # What to bake: quantities per day and item, with unpaid orders counted separately.
   def self.production_rows(batch, date = nil)
-    conn = ActiveRecord::Base.connection
-    rows = if date
-      conn.select_all("SELECT * FROM v_production_list WHERE batch_id = $1 AND fulfill_date = $2 ORDER BY fulfill_date, product_name",
-                      "Production list", [ batch.id, date ])
-    else
-      conn.select_all("SELECT * FROM v_production_list WHERE batch_id = $1 ORDER BY fulfill_date, product_name",
-                      "Production list", [ batch.id ])
-    end
-    rows.to_a
+    items = OrderItem.joins(order: :fulfillment_date)
+                     .where(orders: { batch_id: batch.id, status: %w[pending_payment paid confirmed in_production ready] })
+    items = items.where(fulfillment_dates: { fulfill_date: date }) if date
+    items.group("fulfillment_dates.fulfill_date", :product_variant_id, :product_name, :variant_name)
+         .order("fulfillment_dates.fulfill_date", :product_name)
+         .select("fulfillment_dates.fulfill_date", :product_name, :variant_name,
+                 "SUM(quantity) FILTER (WHERE orders.status <> 'pending_payment') AS qty_to_bake",
+                 "SUM(quantity * units_per_item) FILTER (WHERE orders.status <> 'pending_payment') AS units_to_bake",
+                 "SUM(quantity) FILTER (WHERE orders.status = 'pending_payment') AS qty_awaiting_payment").to_a
   end
 
-  def self.packing_rows(date)
-    ActiveRecord::Base.connection.select_all(
-      "SELECT * FROM v_packing_list WHERE fulfill_date = $1 ORDER BY order_number", "Packing list", [ date ]
-    ).to_a
+  def self.packing_orders(date)
+    Order.joins(:fulfillment_date).preload(:order_items).order(:order_number)
+         .where(status: %w[paid confirmed in_production ready out_for_delivery], fulfillment_dates: { fulfill_date: date }).to_a
   end
 end

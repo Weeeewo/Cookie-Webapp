@@ -17,12 +17,51 @@ class Order < ApplicationRecord
   has_many :notifications
   accepts_nested_attributes_for :order_items
 
+  has_secure_token :public_token, length: 64
+  before_create :assign_order_number
+
   validates :customer_name, presence: true
   validate { errors.add(:base, "Isi nomor WhatsApp atau email") if customer_phone.blank? && customer_email.blank? }
 
-  def reserve_quota! = call_quota_function("SELECT reserve_order_quota($1)")
-  def mark_quota_sold! = call_quota_function("SELECT mark_order_quota_sold($1)")
-  def release_quota! = call_quota_function("SELECT release_order_quota($1)")
+  # Quota: remaining = capacity - reserved - sold. quota_state makes each step safe to repeat, and the
+  # CHECK constraints on fulfillment_dates and batch_products are the last guard against overselling.
+  # requires_new: when SoldOut is raised, the savepoint undoes the counters and the caller's transaction lives on.
+  def reserve_quota!
+    with_lock(requires_new: true) do
+      next if quota_reserved? || quota_sold?
+      raise "order #{id} has no items" if units.zero?
+
+      date = FulfillmentDate.where(id: fulfillment_date_id, is_active: true)
+                            .where("capacity_units - reserved_units - sold_units >= ?", units)
+      raise SoldOut, "DATE_SOLD_OUT" if date.update_counters(reserved_units: units, touch: true).zero?
+
+      order_items.each do |item|
+        product = BatchProduct.where(id: item.batch_product_id, is_available: true)
+                              .where("quota_qty IS NULL OR quota_qty - reserved_qty - sold_qty >= ?", item.quantity)
+        raise SoldOut, "ITEM_SOLD_OUT:#{item.batch_product_id}" if product.update_counters(reserved_qty: item.quantity, touch: true).zero?
+      end
+      update!(quota_state: "reserved")
+    end
+  end
+
+  def mark_quota_sold!
+    with_lock(requires_new: true) do
+      next if quota_sold?
+      raise "order #{id} has quota #{quota_state}, not reserved" unless quota_reserved?
+
+      shift_quota(reserved: -1, sold: 1)
+      update!(quota_state: "sold")
+    end
+  end
+
+  def release_quota!
+    with_lock(requires_new: true) do
+      next unless quota_reserved? || quota_sold?
+
+      quota_reserved? ? shift_quota(reserved: -1) : shift_quota(sold: -1)
+      update!(quota_state: "released")
+    end
+  end
 
   def transition_to!(to, actor:, admin: nil, note: nil)
     to = to.to_s
@@ -60,14 +99,18 @@ class Order < ApplicationRecord
   def amount_owed = total_amount - amount_paid
 
   private
-    # The SQL functions lock rows and RAISE on overselling; a savepoint keeps the outer transaction usable.
-    def call_quota_function(sql)
-      self.class.transaction(requires_new: true) do
-        self.class.connection.exec_query(sql, "Quota", [ id ])
+    # Race-free: an insert runs in a BEGIN IMMEDIATE transaction, so no other order can take the same number.
+    def assign_order_number
+      last = Order.maximum(:order_number)&.delete_prefix("PO-") || 1000
+      self.order_number ||= format("PO-%06d", last.to_i + 1)
+    end
+
+    def shift_quota(reserved: 0, sold: 0)
+      FulfillmentDate.where(id: fulfillment_date_id)
+                     .update_counters(reserved_units: reserved * units, sold_units: sold * units, touch: true)
+      order_items.each do |item|
+        BatchProduct.where(id: item.batch_product_id)
+                    .update_counters(reserved_qty: reserved * item.quantity, sold_qty: sold * item.quantity, touch: true)
       end
-      reload
-    rescue ActiveRecord::StatementInvalid => e
-      raise SoldOut, $1 if e.message =~ /\b(DATE_SOLD_OUT|ITEM_SOLD_OUT:[0-9a-f-]+)/
-      raise
     end
 end

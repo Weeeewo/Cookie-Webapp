@@ -17,6 +17,8 @@ class HousekeepingTest < ActiveSupport::TestCase
     order.reload
     assert order.cancelled?
     assert_equal "payment_timeout", order.cancel_reason
+    assert order.payments.sole.expired?
+    assert_equal [ "pending_payment", "cancelled", "system" ], order.status_history.map { [ _1.from_status, _1.to_status, _1.actor_type ] }.last
     assert_equal 144, @date.reload.remaining_units
   end
 

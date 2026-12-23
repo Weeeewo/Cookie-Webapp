@@ -17,6 +17,18 @@ class OrderQuotaTest < ActiveSupport::TestCase
     assert_equal 24, @date.reload.remaining_units
   end
 
+  test "a sold-out item also gives the day's units back" do
+    item = batch_products(:choc_chip_box)
+    item.update!(quota_qty: 2)
+    order = create_order(boxes: 3)
+    Order.transaction do
+      error = assert_raises(Order::SoldOut) { order.reserve_quota! }
+      assert_equal "ITEM_SOLD_OUT:#{item.id}", error.message
+    end
+    assert_equal [ 144, 0 ], [ @date.reload.remaining_units, item.reload.reserved_qty ]
+    assert order.reload.quota_none?
+  end
+
   test "mark_quota_sold! is idempotent" do
     order = create_order(boxes: 2)
     order.reserve_quota!

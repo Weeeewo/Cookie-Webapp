@@ -77,7 +77,6 @@ class Checkout
         customer_name: name.strip, customer_phone: normalized_phone, customer_email: normalized_email,
         customer_note: customer_note.presence, subtotal_amount: total, total_amount: total,
         payment_due_at: Setting.get("payment_window_hours").to_i.hours.from_now, locale: "id",
-        public_token: SecureRandom.hex(32),
         order_items_attributes: lines.map { |line| order_item_attributes(line) }
       )
       order.reserve_quota!

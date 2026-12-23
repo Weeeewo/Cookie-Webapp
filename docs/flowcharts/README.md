@@ -4,7 +4,7 @@ Mermaid diagrams, one per file. They render on GitHub, in VS Code (Markdown Prev
 
 | # | File | Shows | Unhappy paths covered | Phase |
 |---|---|---|---|---|
-| 01 | [01-system-architecture.mmd](01-system-architecture.mmd) | Customer site, admin, API, scheduler, PostgreSQL, file storage, payment gateway, email, WhatsApp, analytics | n/a | P0 (WhatsApp API P1) |
+| 01 | [01-system-architecture.mmd](01-system-architecture.mmd) | Customer site, admin, API, scheduler, SQLite, file storage, payment gateway, email, WhatsApp, analytics | n/a | P0 (WhatsApp API P1) |
 | 02 | [02-customer-journey.mmd](02-customer-journey.mmd) | Browse, cart, checkout, pay, confirmation, tracking | No open batch, item sold out, all dates full, invalid form, reservation fails, payment timeout | P0 |
 | 03 | [03-checkout-quota-reservation.mmd](03-checkout-quota-reservation.mmd) | Server pricing, transaction, reserve, expire, release | Ordering closed, date sold out, item sold out, gateway error, timeout | P0 |
 | 04 | [04-payment-flow.mmd](04-payment-flow.mmd) | Gateway webhook processing, manual transfer with proof and owner verification | Bad signature, duplicate event, amount mismatch, expired/failed, late payment, proof rejected, upload too late | P0 / P1 |

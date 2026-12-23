@@ -22,7 +22,7 @@ class PaymentProof < ApplicationRecord
     order = payment.order
     refund_needed = nil
     transaction do
-      order.lock! # orders before payments: the same lock order as expire_unpaid_orders
+      order.lock!
       payment.lock!
       lock!
       return self if approved?

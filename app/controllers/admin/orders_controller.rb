@@ -37,7 +37,7 @@ class Admin::OrdersController < Admin::BaseController
       return scope if q.empty?
       like = "%#{Order.sanitize_sql_like(q)}%"
       phone = PhoneNumber.normalize(q)
-      scope.where("order_number ILIKE :like OR customer_name ILIKE :like OR customer_phone ILIKE :like OR customer_phone = :phone",
+      scope.where("order_number LIKE :like ESCAPE '\\' OR customer_name LIKE :like ESCAPE '\\' OR customer_phone LIKE :like ESCAPE '\\' OR customer_phone = :phone",
                   like: like, phone: phone)
     end
 end

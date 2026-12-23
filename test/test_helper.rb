@@ -4,7 +4,7 @@ require "rails/test_help"
 
 module ActiveSupport
   class TestCase
-    # Not parallel: tests share fixture rows that the quota functions lock FOR UPDATE.
+    # Not parallel: the suite takes seconds, and QuotaConcurrencyTest commits to the shared test database.
     fixtures :all
 
     # A pending web order for `boxes` of the fixture "Box of 12" on `date`.

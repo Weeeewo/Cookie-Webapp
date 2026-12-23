@@ -25,14 +25,16 @@ Product, data and flow specs for a single-owner pre-order shop (home bakery). **
 | [prd/open-questions.md](prd/open-questions.md) | Ranked questions with the assumption currently used, plus a decisions log |
 
 ## Database
+The app runs on **SQLite**, and `db/schema.rb` is the live schema. The files below are the original PostgreSQL design: tables, columns and business rules still apply, and [D18](database/design-decisions.md#d18-sqlite-instead-of-postgresql) lists what changed.
+
 | File | Contents |
 |---|---|
-| [database/schema.dbml](database/schema.dbml) | **Schema source of truth** (dbdiagram.io compatible): 28 tables, 22 enums, 9 table groups |
+| [database/schema.dbml](database/schema.dbml) | Original design (dbdiagram.io compatible): 28 tables, 22 enums, 9 table groups |
 | [database/schema.sql](database/schema.sql) | PostgreSQL DDL generated from the DBML, plus triggers, quota functions and views |
 | [database/schema-behavior.sql](database/schema-behavior.sql) | Hand-written part of schema.sql: triggers, `reserve_order_quota` / `mark_order_quota_sold` / `release_order_quota` / `expire_unpaid_orders`, views |
 | [database/erd.mmd](database/erd.mmd) · [database/erd-mvp.mmd](database/erd-mvp.mmd) | Mermaid ERDs (generated): all tables, MVP tables |
 | [database/data-dictionary.md](database/data-dictionary.md) | Every table and column, constraints, enums, business rules BR-01…BR-18 (generated) |
-| [database/design-decisions.md](database/design-decisions.md) | Modeling choices D1–D16: UUIDs, money, snapshots, capacity and overselling, statuses, soft delete |
+| [database/design-decisions.md](database/design-decisions.md) | Modeling choices D1–D18: keys, money, snapshots, capacity and overselling, statuses, soft delete |
 | [database/tests/schema-selfcheck.mjs](database/tests/schema-selfcheck.mjs) | Runs schema.sql in PGlite and checks overselling, expiry and idempotency |
 | [database/tools/](database/tools/) | Generators for the ERDs and the data dictionary |
 

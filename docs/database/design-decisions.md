@@ -1,5 +1,7 @@
 # Database design decisions
 
+> The app runs on SQLite. This page and the files around it describe the original PostgreSQL design; [D18](#d18-sqlite-instead-of-postgresql) lists what changed.
+
 Files in this folder, and how they're produced:
 
 | File | What it is | How it's made |
@@ -136,3 +138,21 @@ The app is Ruby on Rails 8.1, so four things follow Rails conventions:
 - A `sessions` table holds admin logins (from the Rails authentication generator).
 - `product_images` is gone. Each product has one photo, stored as an Active Storage attachment.
 - `payment_proofs` lost `storage_key`, `mime_type` and `file_size_bytes`. The receipt is an Active Storage attachment, and its blob records the key, content type and size. The app checks the type (from the file's bytes) and the 5 MB limit.
+
+## D18. SQLite instead of PostgreSQL
+The app moved to SQLite in December 2026, so there's no database server to run. `db/schema.rb` is now the live schema. All 28 tables, their indexes, foreign keys and CHECK constraints are the same, with these differences:
+
+| PostgreSQL design | In the app |
+|---|---|
+| UUID primary keys (D2) | Integer keys. Customer links use `orders.public_token`, and pages that show an order's ID need an admin login |
+| Enum types | Text columns with a CHECK on the allowed values |
+| `jsonb`, `text[]`, `inet` | `json`, `json`, text |
+| `timestamptz` | `datetime`, stored in UTC |
+| `reserve_order_quota`, `mark_order_quota_sold`, `release_order_quota` | `Order#reserve_quota!`, `#mark_quota_sold!`, `#release_quota!` |
+| `expire_unpaid_orders` | `Housekeeping.run`. It doesn't give back promo code uses yet; add that when promo codes are built |
+| Order number sequence, tracking token trigger | `Order` callbacks |
+| `v_production_list`, `v_packing_list` | `Admin::Board` |
+| `v_fulfillment_date_availability`, `v_quota_drift` | Dropped: the app never used them |
+| Row locks (`FOR UPDATE`) | `BEGIN IMMEDIATE` transactions: one writer at a time, others wait up to 5 seconds |
+
+SQLite doesn't enforce `varchar(n)` lengths, so a length limit that matters needs a model validation.

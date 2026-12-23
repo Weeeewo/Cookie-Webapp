@@ -36,12 +36,5 @@ module Jsweets
     config.time_zone = "Jakarta"
     config.i18n.default_locale = :id
     config.i18n.available_locales = [ :id ]
-
-    # The schema uses PG enums, triggers and functions that schema.rb can't hold.
-    config.active_record.schema_format = :sql
-
-    config.generators do |g|
-      g.orm :active_record, primary_key_type: :uuid
-    end
   end
 end
